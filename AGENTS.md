@@ -103,6 +103,7 @@ Verify only the scope relevant to your change. If the change affects runtime beh
 - Keep commits focused: one logical change per commit. Inspect `git status` and stage named paths; never use blanket staging (`git add -A`, `git add .`, `git commit -a`).
 - Format: `Area: short summary` (e.g. `Backend:`, `Frontend:`, `Docs:`)
 - Do **not** push to remote unless the user explicitly asks.
+- The GitHub CLI `gh` is installed and authenticated on this machine. Use it for GitHub work (PRs, issues, CI runs, `gh api`, private repositories); creating PRs follows the same explicit-request rule as pushing.
 
 ### Git Worktrees
 - Use this checkout by default. Create a worktree only when requested or needed for parallel agent work; ask first when not explicitly requested.
