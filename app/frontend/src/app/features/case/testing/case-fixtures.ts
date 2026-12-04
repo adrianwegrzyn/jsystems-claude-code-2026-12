@@ -13,7 +13,7 @@ export const APP_CONFIG: AppConfig = {
     descriptionMax: 2000,
     chatMessageMax: 2000,
     imageMaxBytes: 10485760,
-    allowedFormats: ['image/jpeg', 'image/png', 'image/webp'],
+    allowedFormats: ['JPEG', 'PNG', 'WEBP'],
   },
   equipmentCategories: [
     { code: 'SMARTPHONE', label: 'Smartfon' },
