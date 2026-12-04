@@ -37,3 +37,8 @@ Git writes; editing `common/**`, `rules/**`, `application.yml`, `pom.xml`; skipp
 
 ## Handoff
 Changed files; Red output; mutation output; `./mvnw verify` counts + BUILD line; the full list of reason codes with their Polish lines; every place where the ADR table was ambiguous and how you read it (the reviewer will check these).
+
+## Parallel-run rules (added by the orchestrator before dispatch)
+- Other workers build the same module at the same time. **Every** Maven command must use your own build folder: `./mvnw -pl backend -Dbuild.dir=target-t07 ...` from `app/`. Never build into `target/`.
+- Do not start the application; the orchestrator does startup and the evidence `verify` on the combined tree (plan decisions A-06, A-17). Your `verify` must still be green before you hand back.
+- Do not delete files (blocked in this environment); list unwanted files in the Handoff.

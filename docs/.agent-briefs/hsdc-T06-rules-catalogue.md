@@ -41,3 +41,8 @@ Git writes; editing `common/**`, `application.yml`, `pom.xml`; skipped tests; ne
 
 ## Handoff
 Changed files; Red output; mutation demo output; `./mvnw verify` counts + BUILD line; the catalogue listing; contradictions.
+
+## Parallel-run rules (added by the orchestrator before dispatch)
+- Other workers build the same module at the same time. **Every** Maven command must use your own build folder: `./mvnw -pl backend -Dbuild.dir=target-t06 ...` from `app/`. Never build into `target/`.
+- Do not start the application; the orchestrator does startup and the evidence `verify` on the combined tree (plan decisions A-06, A-17). Your `verify` must still be green before you hand back.
+- Do not delete files (blocked in this environment); list unwanted files in the Handoff.
