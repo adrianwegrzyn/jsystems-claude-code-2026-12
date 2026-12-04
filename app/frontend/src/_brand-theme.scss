@@ -41,6 +41,13 @@ html {
       on-error: #ffffff,
       // design-tokens background.default; the generated M3 surface is tinted pink by the maroon palette
       surface: #ffffff,
+      // Neutral greys from the tokens for the container family (also tinted pink by the palette):
+      // white, border.lighter, background.light, border.neutral. Used by neutral chips and filled fields.
+      surface-container-lowest: #ffffff,
+      surface-container-low: #ffffff,
+      surface-container: #e6e6e6,
+      surface-container-high: #dedede,
+      surface-container-highest: #dddddd,
     )
   );
 
