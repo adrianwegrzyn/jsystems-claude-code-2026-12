@@ -37,6 +37,12 @@ class ApiExceptionHandlerTest {
 			return "ok";
 		}
 
+		@GetMapping("/t/gone")
+		String gone() throws Exception {
+			throw new org.springframework.web.context.request.async.AsyncRequestNotUsableException(
+					"Servlet container error notification for disconnected client");
+		}
+
 		@GetMapping("/t/boom")
 		String boom() {
 			throw new IllegalStateException("secret internals");
@@ -82,5 +88,12 @@ class ApiExceptionHandlerTest {
 				.andExpect(jsonPath("$.detail", is("Wystąpił nieoczekiwany błąd")))
 				.andExpect(jsonPath("$.code", is("INTERNAL")))
 				.andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("secret"))));
+	}
+
+	/** A client that went away during an SSE stream: nothing can be written, so no problem body and no error. */
+	@Test
+	void disconnectedClientGetsNoProblemBody() throws Exception {
+		mvc.perform(get("/t/gone"))
+				.andExpect(content().string(""));
 	}
 }

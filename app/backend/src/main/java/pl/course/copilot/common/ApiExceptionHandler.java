@@ -9,6 +9,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.context.request.async.AsyncRequestNotUsableException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 /** Maps exceptions to RFC 9457 problem details with a Polish {@code detail}, ADR-001 section 3.2. */
@@ -32,6 +33,15 @@ public class ApiExceptionHandler {
 	@ExceptionHandler({ MethodArgumentTypeMismatchException.class, HttpMessageNotReadableException.class })
 	public ResponseEntity<ProblemDetail> handleBadRequest(Exception ex) {
 		return response(problem(HttpStatus.BAD_REQUEST, ErrorCode.VALIDATION_FAILED, INVALID_REQUEST));
+	}
+
+	/**
+	 * The client of an SSE stream went away (Stop, closed tab): the response can no longer be written, so nothing is
+	 * returned and the event is not an error. The streaming services save the partial result themselves.
+	 */
+	@ExceptionHandler(AsyncRequestNotUsableException.class)
+	public void handleDisconnected(AsyncRequestNotUsableException ex) {
+		log.debug("Client disconnected: {}", ex.getMessage());
 	}
 
 	@ExceptionHandler(Exception.class)
