@@ -1,0 +1,158 @@
+<h1>Nowa sprawa</h1>
+
+<div class="layout" [class.with-summary]="store.order()">
+  <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <div class="field" data-field="type">
+      <span class="field-label" id="type-label">Typ zgłoszenia</span>
+      <mat-button-toggle-group formControlName="type" aria-labelledby="type-label">
+        <mat-button-toggle value="COMPLAINT">Reklamacja</mat-button-toggle>
+        <mat-button-toggle value="RETURN">Zwrot</mat-button-toggle>
+      </mat-button-toggle-group>
+      @if (showError('type')) {
+        <p class="field-error">{{ message('type') }}</p>
+      }
+    </div>
+
+    <div class="field" data-field="orderNumber">
+      <mat-form-field appearance="outline">
+        <mat-label>Numer zamówienia (opcjonalnie)</mat-label>
+        <input matInput formControlName="orderNumber" inputmode="numeric" autocomplete="off" (blur)="onOrderBlur()" />
+        @if (store.lookupLoading()) {
+          <mat-progress-spinner matSuffix mode="indeterminate" [diameter]="20" aria-label="Wczytywanie zamówienia" />
+        }
+        @if (showError('orderNumber')) {
+          <mat-error>{{ message('orderNumber') }}</mat-error>
+        }
+      </mat-form-field>
+      @if (store.lookupError(); as lookupError) {
+        <p class="field-error" role="alert">{{ lookupError }}</p>
+      }
+    </div>
+
+    @if (store.order(); as order) {
+      <div class="field" data-field="orderItemId">
+        <mat-form-field appearance="outline">
+          <mat-label>Pozycja zamówienia</mat-label>
+          <mat-select formControlName="orderItemId" (selectionChange)="onItemSelected($event.value)">
+            @for (item of order.items; track item.itemId) {
+              <mat-option [value]="item.itemId">{{ item.productName }}</mat-option>
+            }
+          </mat-select>
+          @if (showError('orderItemId')) {
+            <mat-error>{{ message('orderItemId') }}</mat-error>
+          }
+        </mat-form-field>
+      </div>
+    }
+
+    <div class="field" data-field="equipmentCategory">
+      <mat-form-field appearance="outline">
+        <mat-label>Kategoria sprzętu</mat-label>
+        <mat-select formControlName="equipmentCategory">
+          @for (category of equipmentCategories(); track category.code) {
+            <mat-option [value]="category.code">{{ category.label }}</mat-option>
+          }
+        </mat-select>
+        @if (showError('equipmentCategory')) {
+          <mat-error>{{ message('equipmentCategory') }}</mat-error>
+        }
+      </mat-form-field>
+    </div>
+
+    <div class="field" data-field="modelName">
+      <mat-form-field appearance="outline">
+        <mat-label>Model urządzenia</mat-label>
+        <input matInput formControlName="modelName" autocomplete="off" />
+        @if (showError('modelName')) {
+          <mat-error>{{ message('modelName') }}</mat-error>
+        }
+      </mat-form-field>
+    </div>
+
+    <div class="field" data-field="purchaseDate">
+      <mat-form-field appearance="outline">
+        <mat-label>Data zakupu</mat-label>
+        <input matInput formControlName="purchaseDate" [matDatepicker]="picker" placeholder="RRRR-MM-DD" />
+        <mat-datepicker-toggle matIconSuffix [for]="picker" />
+        <mat-datepicker #picker />
+        @if (showError('purchaseDate')) {
+          <mat-error>{{ message('purchaseDate') }}</mat-error>
+        }
+      </mat-form-field>
+    </div>
+
+    <div class="field" data-field="reasonCategory">
+      <mat-form-field appearance="outline">
+        <mat-label>Kategoria przyczyny</mat-label>
+        <mat-select formControlName="reasonCategory">
+          @for (reason of reasonOptions(); track reason.code) {
+            <mat-option [value]="reason.code">{{ reason.label }}</mat-option>
+          }
+        </mat-select>
+        @if (showError('reasonCategory')) {
+          <mat-error>{{ message('reasonCategory') }}</mat-error>
+        }
+      </mat-form-field>
+    </div>
+
+    <div class="field" data-field="description">
+      <mat-form-field appearance="outline">
+        <mat-label>Opis{{ isComplaint() ? ' (wymagane)' : '' }}</mat-label>
+        <textarea matInput rows="4" formControlName="description"></textarea>
+        @if (showError('description')) {
+          <mat-error>{{ message('description') }}</mat-error>
+        }
+      </mat-form-field>
+    </div>
+
+    <div class="field" data-field="image">
+      <span class="field-label">Zdjęcie</span>
+      <input
+        #fileInput
+        type="file"
+        hidden
+        accept="image/jpeg,image/png,image/webp"
+        [disabled]="store.submitting()"
+        (change)="onFileChosen($event)"
+      />
+      <div class="image-actions">
+        <button matButton="outlined" type="button" [disabled]="store.submitting()" (click)="fileInput.click()">
+          Wybierz zdjęcie
+        </button>
+      </div>
+      @if (previewUrl(); as url) {
+        <div class="preview">
+          <img [src]="url" alt="Podgląd wybranego zdjęcia" />
+          <span class="file-name">{{ imageFile()?.name }}</span>
+          <button matButton type="button" [disabled]="store.submitting()" (click)="removeImage()">Usuń</button>
+        </div>
+      }
+      @if (imageMessage(); as imageMessage) {
+        <p class="field-error">{{ imageMessage }}</p>
+      }
+    </div>
+
+    @if (warnings().length > 0) {
+      <ul class="warnings" aria-label="Ostrzeżenia">
+        @for (warning of warnings(); track warning) {
+          <li>{{ warning }}</li>
+        }
+      </ul>
+    }
+
+    <div class="actions">
+      <button matButton="filled" type="submit" [disabled]="store.submitting()">Wyślij do analizy</button>
+    </div>
+
+    @if (store.submitting()) {
+      <app-stage-progress [steps]="store.steps()" />
+    }
+    @if (store.submitError(); as submitError) {
+      <p class="submit-error" role="alert">{{ submitError }}</p>
+    }
+  </form>
+
+  @if (store.order(); as order) {
+    <app-order-summary [order]="order" [itemId]="selectedItemId()" />
+  }
+</div>

@@ -1,0 +1,102 @@
+:host {
+  display: block;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 24px 32px;
+}
+
+h1 {
+  margin: 0 0 16px;
+  font: var(--mat-sys-headline-medium);
+  font-weight: 800;
+}
+
+// Single column of at most 720 px; with a loaded order the summary card sits on the right at >= 1200 px.
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 720px);
+  gap: 24px;
+  align-items: start;
+}
+
+@media (min-width: 1200px) {
+  .layout.with-summary {
+    grid-template-columns: minmax(0, 720px) minmax(280px, 400px);
+  }
+}
+
+form {
+  display: grid;
+  gap: 4px;
+}
+
+mat-form-field {
+  width: 100%;
+}
+
+.field-label {
+  display: block;
+  margin-bottom: 8px;
+  font: var(--mat-sys-label-large);
+  color: var(--mat-sys-on-surface-variant);
+}
+
+[data-field='type'],
+[data-field='image'] {
+  margin-bottom: 16px;
+}
+
+.field-error,
+.submit-error {
+  margin: 4px 0 0;
+  color: var(--hsdc-error);
+  font: var(--mat-sys-body-small);
+}
+
+.submit-error {
+  padding: 8px 12px;
+  border-radius: var(--hsdc-radius-sm);
+  background: var(--hsdc-error-bg);
+}
+
+.preview {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+
+  img {
+    width: 96px;
+    height: 96px;
+    object-fit: cover;
+    border-radius: var(--hsdc-radius-sm);
+    border: 1px solid var(--hsdc-border);
+  }
+
+  .file-name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+.warnings {
+  margin: 8px 0;
+  padding: 12px 16px 12px 32px;
+  border-radius: var(--hsdc-radius-sm);
+  background: var(--hsdc-warning-bg);
+  color: var(--hsdc-warning);
+  font-weight: 700;
+  display: grid;
+  gap: 4px;
+}
+
+.actions {
+  margin: 8px 0 16px;
+}
+
+app-stage-progress {
+  margin-top: 8px;
+}
