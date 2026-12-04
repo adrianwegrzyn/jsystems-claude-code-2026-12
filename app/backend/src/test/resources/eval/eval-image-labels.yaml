@@ -1,0 +1,33 @@
+# Human labels for the 5 example photos (H1b, ADR-008 section 3.3).
+# Drafted on 2026-12-04 by Claude (orchestrator) at the team's request after looking at each photo;
+# confirmed by a team member on 2026-12-04 (ADR-008 Q-008-1). Labels judge only damage, use and completeness.
+# Read only by EvalIT to compute expected values. Never sent to any model, never used in prompts.
+#
+# Values are quoted strings (unquoted yes/no would parse as booleans in YAML 1.1).
+# Allowed values:
+#   visibleUserDamage: yes | no | unclear
+#   signsOfUse:        none | minor | clear
+#   appearsComplete:   yes | no | unknown
+#
+# Fill in every null. EvalIT fails while any value is null.
+photos:
+  laptop-1.png:
+    visibleUserDamage: "yes"
+    signsOfUse: "clear"
+    appearsComplete: "unknown"
+  laptop-2.webp:
+    visibleUserDamage: "no"
+    signsOfUse: "minor"
+    appearsComplete: "unknown"
+  phone-1.jpg:
+    visibleUserDamage: "yes"
+    signsOfUse: "clear"
+    appearsComplete: "unknown"
+  phone-2.jpeg:
+    visibleUserDamage: "no"
+    signsOfUse: "none"
+    appearsComplete: "unknown"
+  phone-3.jpeg:
+    visibleUserDamage: "no"
+    signsOfUse: "none"
+    appearsComplete: "yes"
