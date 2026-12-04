@@ -37,8 +37,8 @@ public class MessageAssembler {
 
 		if (input.conflictOrNull() != null) {
 			blocks.add("### Konflikt\n\n"
-					+ "- Ocena agenta: " + input.conflictOrNull().aiSidePl() + "\n"
-					+ "- Wynik reguł / modelu decyzyjnego: " + input.conflictOrNull().otherSidePl());
+					+ "- Ocena AI: " + input.conflictOrNull().aiSidePl() + "\n"
+					+ "- Propozycja wynikająca z reguł: " + input.conflictOrNull().otherSidePl());
 		}
 
 		if (input.injectionDetected()) {

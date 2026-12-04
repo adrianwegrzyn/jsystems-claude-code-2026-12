@@ -87,8 +87,8 @@ class MessageAssemblerTest {
 	void conflictSectionNamesBothSidesOnlyWhenConflictExists() {
 		String withConflict = assembler.assemble(returnDay15(false,
 				new Conflict("Agent widzi uszkodzenie", "Reguły: brak uszkodzenia"), List.of()));
-		assertThat(withConflict).contains("### Konflikt\n\n- Ocena agenta: Agent widzi uszkodzenie\n"
-				+ "- Wynik reguł / modelu decyzyjnego: Reguły: brak uszkodzenia");
+		assertThat(withConflict).contains("### Konflikt\n\n- Ocena AI: Agent widzi uszkodzenie\n"
+				+ "- Propozycja wynikająca z reguł: Reguły: brak uszkodzenia");
 
 		String without = assembler.assemble(returnDay15(false, null, List.of()));
 		assertThat(without).doesNotContain("### Konflikt");
