@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, effect, inject, input } from '@angular/core';
 import { ConfigService } from '../../core/config.service';
+import { CaseChat } from '../../shared/chat/case-chat';
 import { caseStatus } from '../../shared/status-badge/badge-tones';
 import { StatusBadge } from '../../shared/status-badge/status-badge';
 import { CaseStore } from './case.store';
@@ -17,6 +18,7 @@ import { StageFailure } from './panel/stage-failure';
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [CaseStore],
   imports: [
+    CaseChat,
     CaseSummary,
     CaseImage,
     RulesTable,

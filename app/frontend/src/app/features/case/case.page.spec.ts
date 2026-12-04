@@ -2,6 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ApplicationRef } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideMarkdown } from 'ngx-markdown';
 import { ConfigService } from '../../core/config.service';
 import { CasePage } from './case.page';
 import { CaseView } from './case.model';
@@ -12,7 +13,7 @@ describe('CasePage', () => {
   let http: HttpTestingController;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
+    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting(), provideMarkdown()] });
     TestBed.inject(ConfigService).config.set(APP_CONFIG);
     http = TestBed.inject(HttpTestingController);
   });
@@ -55,15 +56,16 @@ describe('CasePage', () => {
     ]);
   });
 
-  it('puts an empty chat column (aria-label Rozmowa) before the panel', async () => {
+  it('puts the chat column (aria-label Rozmowa) with the saved messages and a composer before the panel', async () => {
     const el = await open(readyView());
     const grid = el.querySelector('.case-grid')!;
     const chat = grid.children[0] as HTMLElement;
     expect(chat.tagName).toBe('SECTION');
     expect(chat.classList.contains('case-chat')).toBe(true);
     expect(chat.getAttribute('aria-label')).toBe('Rozmowa');
-    expect(chat.children).toHaveLength(0);
-    expect(chat.textContent!.trim()).toBe('');
+    expect(chat.querySelectorAll('app-chat-message')).toHaveLength(1);
+    expect(chat.textContent).toContain('Treść testowa.');
+    expect(chat.querySelector('textarea')).not.toBeNull();
     expect(grid.children[1].tagName).toBe('ASIDE');
   });
 

@@ -26,6 +26,10 @@
   align-items: start;
 }
 
+.case-chat {
+  min-width: 0;
+}
+
 .case-panel {
   display: grid;
   gap: 16px;
