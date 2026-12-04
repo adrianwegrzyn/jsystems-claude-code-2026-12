@@ -74,7 +74,7 @@ public record AppProperties(
 			@NotBlank String analyticsReasoningEffort) {
 	}
 
-	/** The API key is deliberately not validated yet (T05) and must never be logged. */
+	/** The API key is checked by PreflightCheck (not by bean validation) and must never be logged. */
 	public record Openrouter(
 			@NotBlank String baseUrl,
 			@NotBlank String decisionsUrl,

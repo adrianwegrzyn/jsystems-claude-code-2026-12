@@ -31,6 +31,9 @@
 		<!-- Build output folder. Parallel worker agents pass -Dbuild.dir=target-<task> for their
 		     Red/Green runs so they do not share target/; the evidence verify always uses target/. -->
 		<build.dir>target</build.dir>
+		<!-- Test JVMs (Surefire and Failsafe): Mockito's inline agent and sqlite-jdbc's native library load
+		     without JDK warnings -->
+		<argLine>-XX:+EnableDynamicAgentLoading --enable-native-access=ALL-UNNAMED</argLine>
 	</properties>
 	<dependencies>
 		<dependency>
@@ -78,6 +81,12 @@
 			<artifactId>sqlite-jdbc</artifactId>
 			<scope>runtime</scope>
 		</dependency>
+		<!-- T05: compile-time API for PreflightLauncherListener (Failsafe adds the launcher only at runtime) -->
+		<dependency>
+			<groupId>org.junit.platform</groupId>
+			<artifactId>junit-platform-launcher</artifactId>
+			<scope>test</scope>
+		</dependency>
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-actuator-test</artifactId>
@@ -116,6 +125,22 @@
 			<plugin>
 				<groupId>org.springframework.boot</groupId>
 				<artifactId>spring-boot-maven-plugin</artifactId>
+				<configuration>
+					<!-- sqlite-jdbc loads its native library (JEP 472) -->
+					<jvmArguments>--enable-native-access=ALL-UNNAMED</jvmArguments>
+				</configuration>
+			</plugin>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-jar-plugin</artifactId>
+				<configuration>
+					<archive>
+						<manifestEntries>
+							<!-- java -jar: grants native access to class-path code (sqlite-jdbc native library, JEP 472) -->
+							<Enable-Native-Access>ALL-UNNAMED</Enable-Native-Access>
+						</manifestEntries>
+					</archive>
+				</configuration>
 			</plugin>
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
@@ -146,6 +171,10 @@
 					<reuseForks>true</reuseForks>
 					<systemPropertyVariables>
 						<app.preflight.enabled>true</app.preflight.enabled>
+						<!-- the launcher listener already ran the paid live calls once in this JVM (T05) -->
+						<app.preflight.startup-live-calls>false</app.preflight.startup-live-calls>
+						<!-- full-context ITs use their own database inside the build folder, never ./data/copilot.db -->
+						<app.db.path>${project.build.directory}/it-data/copilot.db</app.db.path>
 					</systemPropertyVariables>
 				</configuration>
 				<executions>
