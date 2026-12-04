@@ -62,6 +62,8 @@ Results are written with these Polish labels: *spełniona*, *niespełniona*, *ni
 | R6 | Znany problem z karty | complaint | No effective product → *brak danych*. Product without a catalogue card → *brak karty produktu*. Card entry `NONE`, or a batch-limited entry whose period does not contain the purchase date → *brak znanego problemu*. Entry `QUALIFIES` → *kwalifikuje się*. Entry `DOES_NOT_QUALIFY` → *nie kwalifikuje się*. Return → *nie dotyczy* | produkt, plik karty, okres partii (if any), data zakupu, treść wpisu (verbatim) |
 | R7 | Kategoria po stronie sklepu | both | Reason `WRONG_ITEM_DELIVERED` or `DAMAGED_IN_TRANSPORT` → *spełniona*, otherwise *nie dotyczy* | kategoria przyczyny |
 
+Without an effective purchase date, R3, R4 and R5 return *brak danych* (inputs show "brak"). This cannot happen for a submitted case, because the purchase date is a required field (clarified at T06, 2026-12-04).
+
 R6 classifies only which entry applies to the product. Whether the customer's symptom matches the entry is J1 (PRD 11.2).
 
 ### 3.3 Known-issue catalogue (`known-issues.yaml`)

@@ -193,7 +193,7 @@ Returns `ConfigResponse`. Never fails, unless the configuration is invalid, whic
   - complaint description of at least 10 characters: "Opis jest wymagany dla reklamacji (min. 10 znaków)"; maximum 2000 characters for both types (AC-10);
   - image required: "Dodaj zdjęcie urządzenia"; exactly one file (AC-11);
   - signature not JPEG, PNG or WebP: "Dozwolone formaty: JPEG, PNG, WebP"; more than 10 MB: "Plik przekracza limit 10 MB" (AC-12);
-  - the image cannot be decoded → "Nie udało się odczytać zdjęcia";
+  - the image cannot be decoded → "Nie udało się odczytać zdjęcia" (any ImageIO read warning, e.g. a truncated JPEG, counts as undecodable, because `ImageIO.read` returns a partial image without an exception; T08);
   - order exists with several items and no `orderItemId` → "Wybierz pozycję zamówienia" (AC-04).
 - **Order handling:**
   - the order number is given and found → `VERIFIED`, and the differences against the selected item are computed (AC-06);
@@ -216,6 +216,17 @@ Returns `ConfigResponse`. Never fails, unless the configuration is invalid, whic
 | `purchaseDate` (missing) | Podaj datę zakupu |
 | `description` (over 2000 characters) | Opis może mieć maksymalnie 2000 znaków |
 | `image` (more than one file) | Dodaj dokładnie jedno zdjęcie |
+
+Decision, image and state messages (agreed 2026-12-04 at T14):
+
+| Situation | Status | Message |
+|---|---|---|
+| MANUAL without a decision | 400 | Wybierz decyzję |
+| Justification over 2000 characters | 400 | Uzasadnienie może mieć maksymalnie 2000 znaków |
+| Missing or unknown `action` | 400 | Wybierz sposób zapisu decyzji |
+| Decision while the case is `PROCESSING` | 409 | Sprawa jest w trakcie przetwarzania |
+| CONFIRM when the proposal is not ready (not `AWAITING_DECISION` + `READY` with a decision) | 409 | Zatwierdzenie jest możliwe tylko dla gotowej propozycji |
+| `GET /api/cases/{id}/image` without an image | 404 | Nie znaleziono zdjęcia |
 
 ### `GET /api/cases/{id}`
 `200 CaseView`; `404` "Nie znaleziono sprawy". Restores everything after a reload (AC-37).
