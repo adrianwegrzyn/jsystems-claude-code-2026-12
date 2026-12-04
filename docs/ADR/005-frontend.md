@@ -34,7 +34,7 @@ E2E tests are specified in [008](008-testing-and-evaluation.md). The backend con
 | Vitest | 5.1.x (via `@angular/build:unit-test`, jsdom) | https://angular.dev/guide/testing | Unit and component tests |
 | Poppins (Google Fonts) | — | `docs/design-guidelines.md` → Typography | Brand font |
 
-No Context7 IDs were available (quota exhausted on 2026-12-03). TypeScript must be `>=6.0 <6.1` for Angular 22. Node 24.22 on the VMs satisfies Angular 22's `^24.15.0` engine.
+Context7 IDs: see [000 Section 2](000-main-architecture.md#2-technology-documentation-references) (resolved 2026-12-04). TypeScript must be `>=6.0 <6.1` for Angular 22. Node 24.22 on the VMs satisfies Angular 22's `^24.15.0` engine.
 
 ---
 

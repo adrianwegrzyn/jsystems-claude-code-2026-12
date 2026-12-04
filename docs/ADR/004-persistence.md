@@ -31,7 +31,7 @@ It does not cover the read-only analytics executor's statement controls (see [00
 | Flyway 12.11.0 (`flyway-core`, SQLite support built in) | https://documentation.red-gate.com/fd/sqlite-184127609.html | Migrations, including a Java migration for the CSV import |
 | Spring `JdbcClient` (Framework 7.1) | https://docs.spring.io/spring-framework/reference/data-access/jdbc/core.html | Repositories |
 
-No Context7 IDs were available (quota exhausted on 2026-12-03).
+Context7 IDs: see [000 Section 2](000-main-architecture.md#2-technology-documentation-references) (resolved 2026-12-04).
 
 ---
 

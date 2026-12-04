@@ -31,7 +31,7 @@ The UI is in [005](005-frontend.md). The tables and the data source are in [004]
 | sqlite-jdbc `Statement.cancel()` → `sqlite3_interrupt` | https://github.com/xerial/sqlite-jdbc/blob/master/USAGE.md · https://sqlite.org/c3ref/interrupt.html | Enforcing the 5 s timeout |
 | SQLite `query_only`, SELECT syntax, `WITH` | https://sqlite.org/pragma.html#pragma_query_only · https://sqlite.org/lang_select.html · https://sqlite.org/lang_with.html | Guard rules, read-only enforcement |
 
-No Context7 IDs were available (quota exhausted on 2026-12-03).
+Context7 IDs: see [000 Section 2](000-main-architecture.md#2-technology-documentation-references) (resolved 2026-12-04).
 
 Important finding from the research: in sqlite-jdbc, `Statement.setQueryTimeout` only sets the busy timeout. **It does not stop a long-running SELECT.** The timeout must be enforced by calling `Statement.cancel()` from a scheduled task.
 

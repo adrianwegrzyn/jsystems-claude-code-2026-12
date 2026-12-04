@@ -34,7 +34,7 @@ Not covered here: which rule results and judgments produce which proposal ([003]
 | Jev / multimodal decisions | https://openrouter.ai/docs/guides/community/jev.md · https://openrouter.ai/docs/guides/community/multimodal-decisions.md | Assets, image limits, long-context mode |
 | OpenRouter models API | https://openrouter.ai/api/v1/models · `?output_modalities=decisions` | Preflight model checks |
 
-No Context7 IDs were available (quota exhausted on 2026-12-03).
+Context7 IDs: see [000 Section 2](000-main-architecture.md#2-technology-documentation-references) (resolved 2026-12-04).
 
 **Model facts verified on 2026-12-03 from the live models JSON:**
 - `openai/gpt-6-luna`:

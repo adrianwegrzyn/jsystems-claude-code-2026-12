@@ -25,7 +25,7 @@ Not covered here: LLM and Jev calls and prompts ([002](002-llm-integration.md)),
 | Spring Initializr | https://start.spring.io (metadata API) | Project generation |
 | TwelveMonkeys ImageIO 3.15.3 | https://github.com/haraldk/TwelveMonkeys | WebP and JPEG decoding |
 
-No Context7 IDs were available (quota exhausted on 2026-12-03); see 000 Section 2.
+Context7 IDs: see [000 Section 2](000-main-architecture.md#2-technology-documentation-references) (resolved 2026-12-04).
 
 ---
 

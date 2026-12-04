@@ -28,7 +28,7 @@ It does not cover how judgments are obtained ([002](002-llm-integration.md)) or 
 | Java `java.time` (`LocalDate`, `ChronoUnit.DAYS`, `plusMonths`) | https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/LocalDate.html | Day counts and the 24-month boundary |
 | SnakeYAML (bundled with Spring Boot) | https://docs.spring.io/spring-boot/reference/features/external-config.html | Reading `known-issues.yaml` |
 
-No Context7 IDs were available (quota exhausted on 2026-12-03).
+Context7 IDs: see [000 Section 2](000-main-architecture.md#2-technology-documentation-references) (resolved 2026-12-04).
 
 ---
 

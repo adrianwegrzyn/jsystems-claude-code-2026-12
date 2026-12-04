@@ -31,7 +31,7 @@ The per-area test scenarios are in ADRs 001–007. This ADR defines the frame th
 | Playwright Test 1.65.2 | https://playwright.dev/docs/test-webserver · https://playwright.dev/docs/input#upload-files | E2E on the real stack, `webServer`, `setInputFiles` |
 | Playwright CLI (manual QA) | Repository `AGENTS.md` → Manual QA | Screenshots and hands-on flows |
 
-No Context7 IDs were available (quota exhausted on 2026-12-03). Check the plugin versions on Maven Central when they are added.
+Context7 IDs: see [000 Section 2](000-main-architecture.md#2-technology-documentation-references) (resolved 2026-12-04). Check the plugin versions on Maven Central when they are added.
 
 ---
 
@@ -61,7 +61,7 @@ The time and cost of one run are estimated at prices from 2026-12-03, and must b
 - wall time: 8–15 minutes, with evaluation parallelism 4.
 
 ### 3.2 Preflight
-- Implemented as a JUnit Platform `LauncherSessionListener`. It is registered for the Failsafe JVM only, through a system property that the Failsafe configuration sets.
+- Implemented as a JUnit Platform `LauncherSessionListener`, registered through `ServiceLoader` (`src/test/resources/META-INF/services/org.junit.platform.launcher.LauncherSessionListener`). A system property cannot register a listener; the Failsafe configuration sets `app.preflight.enabled=true` in `systemPropertyVariables`, and the listener does nothing without it, so Surefire runs are unaffected. Failsafe runs with one fork, so the preflight runs once. *(Amended 2026-12-04 after research T01c: JUnit launcher API docs.)*
 - Before any integration test, it checks:
   1. `OPENROUTER_API_KEY` is set, from the environment or the root `.env`;
   2. every configured model id exists in the OpenRouter models API (Jev with `output_modalities=decisions`), and the image model accepts images;
@@ -172,7 +172,7 @@ The sweep reuses the run's own fresh outputs. Nothing is stored for later test r
 | P10 | Statistics (Phase 3) | After P01 (confirm) and P07 (override): the share and counts match |
 | P11 | Polish UI scan | On every screen, the visible text has no English words outside an allowlist (TAC-005-02) |
 
-P08 runs as its own Playwright project with its own `webServer` instance, so that the timeout setting does not affect other tests.
+P08 runs from a second config, `playwright.failure.config.ts`, started by a second `exec-maven-plugin` execution after the main run in the same phase. That config's `webServer` starts only the frontend. A P08 fixture owns both backend launches: it starts the real jar with `APP_TIMEOUTS_JEV=1ms` on a fresh temp `APP_DB_PATH`, lets the test observe the failure, stops the process and waits until it exits and the port is free, then starts the jar again with normal timeouts on the same database, and the test presses *Spróbuj ponownie*. The fixture kills its child process on success and on failure. *(Amended 2026-12-04, plan item A-08, approved by the team. Playwright project-level `webServer` entries are added to the top-level servers rather than replacing them, and on Windows graceful shutdown is ignored, so Playwright must not supervise a backend that the test replaces.)*
 
 ### 3.5 Manual QA (required after every runtime change, as in the root `AGENTS.md`)
 1. Start the backend with `.\mvnw -pl backend spring-boot:run` (from `app/`) and the frontend with `npx ng serve` (in `app/frontend`). Both use real endpoints, and a missing key fails startup.
@@ -306,7 +306,7 @@ sequenceDiagram
 | Unknown model | Build | `JEV_MODEL=typesafe/jev-0.0` | Preflight fails, naming the model | `IMAGE_MODEL` without image input → fails |
 | Unlabelled case | Build | A `HUMAN_IMAGE` case without `expected` | `EvalIT` fails, listing the case ids | — |
 | Gate failure | Build | A `HARD_RULE` case disagrees | Build fails; the report shows the case | — |
-| Skips | Build | Any skipped test | Treated as a failure: Surefire, Failsafe and Playwright are configured to fail on skipped or `.only` tests (`forbidOnly`) | — |
+| Skips | Build | Any skipped test | Treated as a failure. No runner has a built-in "fail on skipped" option (research T01c, 2026-12-04), so: a `verify`-phase check fails the backend build when any Surefire/Failsafe XML report has `skipped` > 0; Vitest runs with `allowOnly: false` and a reporter that fails on skipped tests; Playwright runs with `forbidOnly: true` and a custom reporter whose `onEnd` returns `failed` when any test was skipped | — |
 
 ### Technical acceptance criteria
 

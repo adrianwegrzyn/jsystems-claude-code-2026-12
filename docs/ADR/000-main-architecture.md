@@ -30,7 +30,30 @@ This ADR set turns the PRD into technical decisions that an implementing agent c
 
 ## 2. Technology Documentation References
 
-Context7 was unavailable when this ADR was written: the anonymous monthly quota was exhausted on 2026-12-03. **No Context7 ID is recorded, and none may be invented.** Implementing agents should run `resolve-library-id` once a `CONTEXT7_API_KEY` is configured in `.mcp.json`, then add the IDs to this table. Until then, use the official documentation below. Versions were checked on Maven Central, npm and the vendors' pages on 2026-12-03.
+Versions were checked on Maven Central, npm and the vendors' pages on 2026-12-03. Context7 IDs were resolved on 2026-12-04 (research tasks T01a–T01c; spot-checked by the orchestrator). Context7 often serves the current documentation rather than the pinned version: check version-sensitive APIs against the official page below or the installed artifact.
+
+| Library | Context7 ID |
+|---|---|
+| Spring Boot | `/spring-projects/spring-boot` |
+| Spring Framework | `/spring-projects/spring-framework` |
+| openai-java | `/openai/openai-java` |
+| OpenRouter (Chat Completions, Decisions API, Jev) | `/openrouterteam/docs` |
+| Flyway | `/flyway/flyway` |
+| HikariCP | `/brettwooldridge/hikaricp` |
+| SQLite (engine docs; the xerial driver has no ID) | `/websites/sqlite_docs` |
+| TwelveMonkeys ImageIO | `/haraldk/twelvemonkeys` |
+| Angular, Angular CLI | `/angular/angular`, `/angular/angular-cli` |
+| Angular Material | `/angular/material2-docs-content`, `/angular/components` (schematics) |
+| ngx-markdown | `/jfcere/ngx-markdown` |
+| eventsource-parser | `/rexxars/eventsource-parser` |
+| Vitest, Vite | `/vitest-dev/vitest`, `/vitejs/vite` |
+| JUnit | `/junit-team/junit-framework` |
+| Maven Surefire / Failsafe | `/apache/maven-surefire` |
+| exec-maven-plugin | `/mojohaus/exec-maven-plugin` |
+| Playwright | `/microsoft/playwright` |
+| OpenCode (agent tooling) | `/websites/opencode_ai` |
+
+The Spring Initializr ids in 001 Section 3.1 were confirmed against `https://start.spring.io/dependencies?bootVersion=4.2.0` on 2026-12-04 (`sqlite` adds `org.xerial:sqlite-jdbc` with runtime scope).
 
 | Library | Version | Context7 ID or official docs | Used for |
 |---|---|---|---|

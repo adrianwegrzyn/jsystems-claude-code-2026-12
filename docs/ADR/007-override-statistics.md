@@ -21,7 +21,7 @@ The UI is in [005](005-frontend.md). The source columns are in [004](004-persist
 | Spring `JdbcClient` | https://docs.spring.io/spring-framework/reference/data-access/jdbc/core.html | Aggregation queries |
 | Angular Material date range picker | https://material.angular.dev/components/datepicker/overview | Date filter |
 
-No Context7 IDs were available (quota exhausted on 2026-12-03).
+Context7 IDs: see [000 Section 2](000-main-architecture.md#2-technology-documentation-references) (resolved 2026-12-04).
 
 ---
 
