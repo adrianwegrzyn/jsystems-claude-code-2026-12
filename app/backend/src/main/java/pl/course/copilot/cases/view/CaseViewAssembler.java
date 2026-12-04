@@ -12,8 +12,10 @@ import pl.course.copilot.cases.persistence.ChatMessageRepository;
 import pl.course.copilot.cases.persistence.StageRunRepository;
 import pl.course.copilot.common.ImageDescription;
 import pl.course.copilot.common.Judgment;
-import pl.course.copilot.common.JudgmentId;
+import tools.jackson.databind.JsonNode;
 import pl.course.copilot.common.Proposal;
+import pl.course.copilot.llm.agent.AgentPostProcess;
+import pl.course.copilot.llm.guard.Conflict;
 import pl.course.copilot.sampledata.OrderLookupResponse;
 import pl.course.copilot.sampledata.OrderLookupService;
 
@@ -77,12 +79,17 @@ public class CaseViewAssembler {
 			return new CaseView.ProposalView(c.proposedDecision(), c.nextStep(), null, false,
 					new CaseView.Conflict(false, null, null), c.injectionDetected());
 		}
-		boolean conflict = p.j3Conflict() || p.agentConflict();
-		String aiSide = conflict ? Optional.ofNullable(c.judgments()).orElse(List.of()).stream()
-				.filter(j -> j.id() == JudgmentId.J3).map(Judgment::value).findFirst().orElse(null) : null;
 		return new CaseView.ProposalView(p.decision(), c.nextStep() != null ? c.nextStep() : p.nextStep(),
-				p.reasonLinePl(), p.decidedByHardRule(),
-				new CaseView.Conflict(conflict, aiSide, conflict ? p.reasonLinePl() : null),
+				p.reasonLinePl(), p.decidedByHardRule(), conflict(p, c.judgments(), c.agentOutput()),
 				c.injectionDetected());
+	}
+
+	/** Same wording as the "Konflikt" section of the first message ({@link AgentPostProcess#conflictOf}). */
+	static CaseView.Conflict conflict(Proposal p, List<Judgment> judgments, JsonNode agentOutput) {
+		String disagreement = agentOutput == null ? null : agentOutput.path("disagreementPl").asString(null);
+		Conflict c = AgentPostProcess.conflictOf(p, judgments == null ? List.of() : judgments, !p.agentConflict(),
+				disagreement);
+		return c == null ? new CaseView.Conflict(false, null, null)
+				: new CaseView.Conflict(true, c.aiSidePl(), c.otherSidePl());
 	}
 }

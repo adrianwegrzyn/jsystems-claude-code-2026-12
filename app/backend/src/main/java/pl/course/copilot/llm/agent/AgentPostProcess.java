@@ -62,19 +62,7 @@ public class AgentPostProcess {
 		Proposal fin = precedence.applyAgentReading(code, out.ownReadingAgrees(), out.injectionSuspected());
 		boolean injection = code.injectionDetected() || out.injectionSuspected();
 
-		String codeSide = (code.decision() == null ? "brak propozycji" : code.decision().labelPl()) + " — "
-				+ code.reasonLinePl();
-		Conflict conflict = null;
-		String j3Side = code.j3Conflict() ? j3Text(in.judgments()) : null;
-		if (!out.ownReadingAgrees() && j3Side != null) {
-			conflict = new Conflict(out.disagreementPl().strip() + "; ocena modelu decyzyjnego: " + j3Side, codeSide);
-		}
-		else if (!out.ownReadingAgrees()) {
-			conflict = new Conflict(out.disagreementPl().strip(), codeSide);
-		}
-		else if (j3Side != null) {
-			conflict = new Conflict(j3Side, codeSide);
-		}
+		Conflict conflict = conflictOf(code, in.judgments(), out.ownReadingAgrees(), out.disagreementPl());
 
 		List<String> questions = out.customerQuestionsPl() == null ? List.of()
 				: out.customerQuestionsPl().stream().filter(q -> !blank(q)).map(String::strip).toList();
@@ -82,6 +70,30 @@ public class AgentPostProcess {
 				BasisRules.forProposal(code, in.rules()), out.justificationPl().strip(), r6Quote(in.rules()), conflict,
 				injection, out.nextStepInstructionsPl(), questions));
 		return new Finished(message, fin, injection);
+	}
+
+	/**
+	 * The two sides of the "Konflikt" section, or null without a conflict: the agent's disagreement and/or the J3
+	 * judgment against the code proposal (decision label and reason line). Also used by the case view, so the panel and
+	 * the first message word a conflict the same way.
+	 */
+	public static Conflict conflictOf(Proposal code, List<Judgment> judgments, boolean agentAgrees,
+			String disagreementPl) {
+		String codeSide = (code.decision() == null ? "brak propozycji" : code.decision().labelPl()) + " — "
+				+ code.reasonLinePl();
+		String j3Side = code.j3Conflict() ? j3Text(judgments) : null;
+		String agentSide = agentAgrees ? null
+				: (blank(disagreementPl) ? "Asystent nie potwierdza propozycji." : disagreementPl.strip());
+		if (agentSide != null && j3Side != null) {
+			return new Conflict(agentSide + "; ocena modelu decyzyjnego: " + j3Side, codeSide);
+		}
+		if (agentSide != null) {
+			return new Conflict(agentSide, codeSide);
+		}
+		if (j3Side != null) {
+			return new Conflict(j3Side, codeSide);
+		}
+		return null;
 	}
 
 	private static String r6Quote(List<RuleResult> rules) {
