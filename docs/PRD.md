@@ -405,7 +405,12 @@ Clarifications (the full table is in ADR-003 Section 3.5):
 - **Clarification request (flow 4.5):** after step 4 and before step 5, a confident J4 = *Dopytaj klienta*, or an image that is unclear or does not show a device, gives the proposal J3 with next step *Dopytaj klienta*.
 - **Step 6 uses the image description:** "minor signs of use or an incomplete set" and "clear signs of use or damage" are told apart by the image-analysis fields (signs of use, completeness, visible damage), because J2 alone is binary.
 - **Step 5, user damage:** a confident J2 = tak gives *Odrzucona* with *Propozycja gotowa*; when J2 is below its threshold, step 4 sends the case to verification.
-- **Hard-rule cases and the next step:** steps 1–2 fix the proposal decision and nothing changes it. A detected prompt-injection attempt (AC-31), a failed model stage (flow 4.8, AC-43) or the agent's disagreement (step 8) still raise the next step to *Wymaga weryfikacji*. In every other hard-rule case the next step stays *Propozycja gotowa* (flow 4.3).
+- **Hard-rule cases and the next step:** steps 1–2 fix the proposal decision and nothing changes it. A detected prompt-injection attempt (AC-31), a failed model stage (flow 4.8, AC-43) or the agent's disagreement (step 8) still raise the next step to *Wymaga weryfikacji*. A seller-fault reason (wrong item delivered, transport damage) also raises it. In every other hard-rule case the next step stays *Propozycja gotowa* (flow 4.3).
+- **Agreed 2026-12-04 after the review of the decision engine** (details A1–A9 in ADR-003 Section 3.5):
+  - a known issue on the card whose symptom does not match, with no user damage, goes to service diagnosis (*Wymaga weryfikacji*);
+  - a return with visible damage is *Odrzucona*; a return without the original box is *Częściowy zwrot*; what the photo cannot show never blocks *Uznana*;
+  - outside the hard rules, a J3 that differs from the proposal marks a conflict and the next step becomes *Wymaga weryfikacji*;
+  - injection suspected by the decision agent raises the next step like a detected one.
 
 ### 11.5 Allowed and not allowed
 - **Decision agent allowed:** explain the decision, cite rules and known issues, answer questions about the case, use read-only tools (the case's order, the customer's complaint history, product-card search), suggest what to ask the customer, give an updated recommendation in the chat after new information.

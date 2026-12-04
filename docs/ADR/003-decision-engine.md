@@ -118,12 +118,12 @@ Notation:
 | 4b | J4 = Dopytaj klienta (confident), or `img.imageQuality` ≠ OK | J3 | Dopytaj klienta | J4 (and J3) |
 | 5a | Complaint, R6 *kwalifikuje się*, J1 = tak, J2 = nie | Uznana | Propozycja gotowa | J1, J2 |
 | 5b | Complaint, J2 = tak | Odrzucona (user damage) | Propozycja gotowa | J2 |
-| 5c | Complaint, R6 ∈ {*brak karty produktu*, *brak znanego problemu*, *brak danych*}, or (R6 *nie kwalifikuje się* and J1 = nie); and J2 = nie | J3 | Wymaga weryfikacji (service diagnosis) | J2, J3 |
-| 6a | Return, R4 *spełniona*, J2 = nie, `img.signsOfUse` = NONE, `img.appearsComplete` ≠ NO | Uznana | Propozycja gotowa | J2 |
-| 6b | Return, R4 *spełniona*, and (`img.signsOfUse` = MINOR or `img.appearsComplete` = NO) and `img.damageVisible` = false | Częściowy zwrot → step 3 applies | Wymaga weryfikacji | J2 |
-| 6c | Return, R4 *spełniona*, J2 = tak and (`img.signsOfUse` = CLEAR or `img.damageVisible` = true) | Odrzucona | Propozycja gotowa | J2 |
-| 7 | Otherwise (for example complaint R6 qualifies but J1 = nie; return where J2 and the image disagree) | J3 | J4 | J3, J4 |
-| 7c | The decision from step 7 contradicts a rule result from steps 1–6 | J3, marked as a conflict | Wymaga weryfikacji | J3 |
+| 5c | Complaint, R6 ∈ {*brak karty produktu*, *brak znanego problemu*, *brak danych*}, or (R6 ∈ {*kwalifikuje się*, *nie kwalifikuje się*} and J1 = nie); and J2 = nie | J3 | Wymaga weryfikacji (service diagnosis) | J2, J3 |
+| 6a | Return, R4 *spełniona*, J2 = nie, `img.signsOfUse` = NONE, `img.appearsComplete` ≠ NO, `img.inOriginalBox` ≠ NO, `img.damageVisible` = false | Uznana | Propozycja gotowa | J2 |
+| 6b | Return, R4 *spełniona*, and (`img.signsOfUse` = MINOR or `img.appearsComplete` = NO or `img.inOriginalBox` = NO) and `img.damageVisible` = false | Częściowy zwrot → step 3 applies | Wymaga weryfikacji | J2 |
+| 6c | Return, R4 *spełniona*, and ((J2 = tak and `img.signsOfUse` = CLEAR) or `img.damageVisible` = true) | Odrzucona | Propozycja gotowa | J2 |
+| 7 | Otherwise (for example a return where J2 and the image disagree) | J3 | J4 | J3, J4 |
+| 7c | Any case decided in steps 3–6 (not a hard rule) where J3 differs from the decision | Unchanged, marked as a conflict (`j3Conflict`) | Wymaga weryfikacji | J3 |
 | 8 | AGENT stage: `ownReadingAgrees` = false | Unchanged (a hard rule from steps 1–2 is never changed) | Wymaga weryfikacji, Konflikt section | — |
 
 Evaluation order and how to read the table:
@@ -133,11 +133,22 @@ Evaluation order and how to read the table:
   - injection detected (AC-31);
   - a model stage failed (flow 4.8, AC-43).
 
-  The same applies to the agent's disagreement in step 8. In every other hard-rule case the next step stays Propozycja gotowa (flow 4.3).
+  The same applies to the agent's disagreement in step 8 and to a seller-fault reason (R7 *spełniona*), because the returns policy sends every wrong-item case to verification. In every other hard-rule case the next step stays Propozycja gotowa (flow 4.3).
 - **Clarifications** (an ADR interpretation, added to PRD 11.4 on 2026-12-04):
   - Step 4b places flow 4.5 (*Dopytaj klienta*), which PRD 11.4 does not position explicitly. An unclear or non-device image also triggers it.
   - Step 6 uses the image description fields to separate "minor signs or an incomplete set" from "clear signs of use or damage". J2 is binary and cannot make that distinction alone.
   - Step 5b follows PRD 11.4 literally (*Propozycja gotowa*). Step 4 still forces verification when J2 is not confident.
+- **Review decisions** (independent review of T07, accepted by the team on 2026-12-04):
+  - **A1** Seller fault without Jev: R7 decides *Uznana* with Wymaga weryfikacji even when the JEV stage failed; "decision none" applies only when no rule decided.
+  - **A2** Conflict: in any non-hard-rule case, J3 different from the decision marks a conflict and raises the next step (row 7c). Step 7 itself cannot conflict, because its decision is J3.
+  - **A3** A known issue on the card whose symptom does not match (J1 = nie) and no user damage goes to service diagnosis (5c), the same as a product without a card.
+  - **A4** A return with visible damage is rejected (6c); a return without the original box is a partial refund (6b); `UNKNOWN` never blocks 6a.
+  - **A5** A wrong item delivered past the warranty stays *Odrzucona* (step 2a) with Wymaga weryfikacji (see the hard-rule paragraph above).
+  - **A6** Step 4b triggered only by the image still uses J4 and J3, so a low J4 or J3 turns it into Wymaga weryfikacji.
+  - **A7** Step 3 over a 4b candidate gives Wymaga weryfikacji (the stricter next step).
+  - **A8** "Missing Jev" in Section 8: hard-rule *decisions* are unchanged; the model failure still raises the next step.
+  - **A9** J1 counts only when R6 is *kwalifikuje się* or *nie kwalifikuje się*; precedence derives this from R6 itself.
+  - Injection reported by the AGENT stage (`injectionSuspected`) raises the next step the same way as the deterministic detector (applied with step 8).
 - A proposal decision of **none** happens only when the JEV stage failed and no hard rule decided the case. The panel then shows "Brak propozycji — decyzję podejmuje konsultant". The case's `differsFromProposal` is null and Phase 3 counts it separately ([007](007-override-statistics.md)).
 - The customer history never enters precedence (PRD 8: history is context only).
 
@@ -316,7 +327,7 @@ Everything here is unit-tested without a network. These tests are the specificat
 | Catalogue integrity | Unit | `known-issues.yaml` + the 12 card files | Each quote is a verbatim substring of its card; 12 records; ids match "ID w bazie" | Card edited → test fails |
 | Precedence table | Unit (table-driven) | One row per step 1, 2a, 2b, 3 (each trigger), 4, 4b, 5a, 5b, 5c, 6a, 6b, 6c, 7, 7c, 8 | Expected decision, next step, reason code | Threshold equal to the probability → not low-confidence |
 | Hard rule versus Jev | Unit | Day-15 return with J3 = accepted at 0.99 | Odrzucona, Propozycja gotowa, `decidedByHardRule` | Step 8 disagreement, an injection or a failed model stage keeps Odrzucona and changes the next step to Wymaga weryfikacji |
-| Missing Jev | Unit | Rules only, `modelStageFailed` | Hard-rule cases unchanged; otherwise decision none, Wymaga weryfikacji | — |
+| Missing Jev | Unit | Rules only, `modelStageFailed` | Hard-rule decisions unchanged (next step Wymaga weryfikacji); R7 → Uznana; otherwise decision none, Wymaga weryfikacji | — |
 | History ignored | Unit | Identical inputs with 0 and 10 earlier complaints | Identical proposal | — |
 
 ### Technical acceptance criteria
