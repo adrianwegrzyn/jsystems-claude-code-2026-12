@@ -1,0 +1,79 @@
+# Hand-curated known-issue catalogue (ADR-003 section 3.3, D-003-1).
+# Every quote must be a verbatim substring of its card in <app.sample-data.dir>/kb (checked at startup).
+# Dates are quoted ISO strings, inclusive. relatedReasonCategories is informational only.
+entries:
+  - productId: 1
+    cardFile: nexon-x15.md
+    classification: QUALIFIES
+    quote: "Znany problem: w partiach produkcyjnych 2025-Q4 i 2026 przyspieszona degradacja ogniwa baterii - objawy: spadek do <60% pojemnosci w 6 miesiecy, nagle wylaczenia przy 20-30% wskazania. Reklamacje z tym objawem kwalifikuja sie do wymiany baterii lub urzadzenia w ramach gwarancji."
+    batchFrom: "2025-10-01"
+    batchTo: "2026-12-31"
+    relatedReasonCategories: [BATTERY_ISSUE, MANUFACTURING_DEFECT]
+    note: "Battery cell degradation in the 2025-Q4 and 2026 production batches; the batch period is approximated by the purchase date."
+  - productId: 2
+    cardFile: nexon-x13-air.md
+    classification: NONE
+    quote: "Brak znanych wad seryjnych."
+    relatedReasonCategories: []
+    note: "No serial defects; the hinge sensitivity is a handling note, not a defect."
+  - productId: 3
+    cardFile: aurix-probook-14.md
+    classification: DOES_NOT_QUALIFY
+    quote: "Sporadyczne migotanie ekranu OLED przy 90 Hz po aktualizacji sterownika 31.0.101 - usuwane aktualizacja firmware, nie kwalifikuje sie jako wada sprzetowa."
+    relatedReasonCategories: [SCREEN_DEFECT]
+    note: "OLED flicker after a driver update is fixed by firmware and is not a hardware defect."
+  - productId: 4
+    cardFile: velar-slim-17.md
+    classification: NONE
+    quote: "Brak znanych wad seryjnych."
+    relatedReasonCategories: []
+    note: "No known serial defects."
+  - productId: 5
+    cardFile: pixelon-p9-pro.md
+    classification: DOES_NOT_QUALIFY
+    quote: "Szklo tylne podatne na pekniecia przy upadku z <1 m - uszkodzenie mechaniczne, nie podlega gwarancji, mozliwa platna naprawa."
+    relatedReasonCategories: [SCREEN_DEFECT]
+    note: "Cracked back glass is mechanical damage and is not covered by the warranty."
+  - productId: 6
+    cardFile: pixelon-p9-lite.md
+    classification: NONE
+    quote: "Brak znanych wad seryjnych."
+    relatedReasonCategories: []
+    note: "No known serial defects."
+  - productId: 7
+    cardFile: nexon-tab-s8.md
+    classification: NONE
+    quote: "Brak znanych wad seryjnych."
+    relatedReasonCategories: []
+    note: "No serial defect; the missing-stylus remark concerns return completeness and lives in the returns policy."
+  - productId: 8
+    cardFile: aurix-view-27q.md
+    classification: DOES_NOT_QUALIFY
+    quote: "Do 3 martwych subpikseli miesci sie w normie ISO - nie kwalifikuje sie do reklamacji."
+    relatedReasonCategories: [SCREEN_DEFECT]
+    note: "Up to 3 dead subpixels are within the ISO norm."
+  - productId: 9
+    cardFile: sonicwave-anc-700.md
+    classification: QUALIFIES
+    quote: "Pierwsze partie (do 2024-10): trzeszczenie prawej sluchawki przy ANC - wada uznawana, wymiana na nowy egzemplarz."
+    batchTo: "2024-10-31"
+    relatedReasonCategories: [MANUFACTURING_DEFECT]
+    note: "Right earcup crackling with ANC in the first batches (up to 2024-10); no start date."
+  - productId: 10
+    cardFile: velar-watch-2.md
+    classification: DOES_NOT_QUALIFY
+    quote: "Uszczelnienie 5 ATM - uszkodzenia po nurkowaniu z aparatura nie podlegaja gwarancji."
+    relatedReasonCategories: []
+    note: "Damage after diving with breathing apparatus is excluded from the warranty."
+  - productId: 11
+    cardFile: primelink-ax6-router.md
+    classification: NONE
+    quote: "Brak znanych wad seryjnych."
+    relatedReasonCategories: [CONNECTIVITY_ISSUES]
+    note: "No known serial defects."
+  - productId: 12
+    cardFile: nexon-x15-creator.md
+    classification: NONE
+    quote: "Wariant Creator NIE jest objety problemem baterii modelu X15 (inne ogniwo, 80 Wh)."
+    relatedReasonCategories: [BATTERY_ISSUE]
+    note: "The card explicitly excludes the X15 battery issue for the Creator variant."
