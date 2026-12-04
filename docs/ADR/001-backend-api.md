@@ -204,6 +204,19 @@ Returns `ConfigResponse`. Never fails, unless the configuration is invalid, whic
 - **Output:** an SSE stream as described in Section 4.
 - **Notes:** no authentication; the image bytes are read fully and normalised before the case row is committed, and before the emitter is returned. Spring defers multipart cleanup until an async request completes, but the pipeline must not depend on that.
 
+**Messages not given by the PRD** (agreed 2026-12-04 at T10; field keys are the JSON names, plus `image`):
+
+| Field | Message |
+|---|---|
+| `type` | Wybierz typ zgłoszenia |
+| `reasonCategory` (missing) | Wybierz kategorię przyczyny |
+| `reasonCategory` (not of the type, AC-03) | Kategoria przyczyny nie pasuje do typu zgłoszenia |
+| `equipmentCategory` | Wybierz kategorię sprzętu |
+| `modelName` | Podaj model urządzenia |
+| `purchaseDate` (missing) | Podaj datę zakupu |
+| `description` (over 2000 characters) | Opis może mieć maksymalnie 2000 znaków |
+| `image` (more than one file) | Dodaj dokładnie jedno zdjęcie |
+
 ### `GET /api/cases/{id}`
 `200 CaseView`; `404` "Nie znaleziono sprawy". Restores everything after a reload (AC-37).
 
