@@ -109,7 +109,7 @@ The time and cost of one run are estimated at prices from 2026-12-03, and must b
 | E09 | Pending order, return day 5 | STANDARD | HUMAN_IMAGE | team label / Wymaga weryfikacji |
 | E10 | Return, *Dostarczono niewłaściwy produkt*, day 30 | STANDARD | POLICY | Uznana / Wymaga weryfikacji |
 | E11 | Complaint, *Uszkodzenie w transporcie* | STANDARD | POLICY | Uznana / Wymaga weryfikacji |
-| E12 | Wrong item delivered, beyond 24 months (`businessDate` override) | HARD_RULE | POLICY | Odrzucona / Propozycja gotowa |
+| E12 | Wrong item delivered, beyond 24 months (`businessDate` override) | HARD_RULE | POLICY | Odrzucona / Wymaga weryfikacji (ADR-003 A5: seller fault raises the next step) |
 | E13 | Nexon X15 battery, purchase in batch, matching symptom | STANDARD | HUMAN_IMAGE | Uznana / Propozycja gotowa if no user damage is visible |
 | E14 | Nexon X15 battery, purchase 2025-09-xx (before the batch) | STANDARD | POLICY | Uznana / Wymaga weryfikacji |
 | E15 | Nexon X15 in batch, symptom unrelated (keyboard) | STANDARD | POLICY | Uznana / Wymaga weryfikacji |
