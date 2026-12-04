@@ -1,0 +1,70 @@
+# Period terms for the analytics ambiguity detector (ADR-006 section 3.1).
+# Read by pl.course.copilot.analytics.period.PeriodAmbiguityDetector.
+# Each entry is one line. Matching ignores case and diacritics and works on whole words.
+# Sections are named in [brackets]. Lines starting with # are comments.
+
+# Vague periods: ambiguous on any business date, unless an explicit period is also present.
+[vague]
+ostatnio
+niedawno
+ostatnimi czasy
+w ostatnim czasie
+jakiś czas temu
+
+# Relative years: ambiguous only when the business date is in December or January.
+[current-year]
+w tym roku
+
+[previous-year]
+w zeszłym roku
+
+# Month names in the grammatical cases used in questions. A month name counts as an explicit period.
+[month]
+styczeń
+stycznia
+styczniu
+styczniem
+luty
+lutego
+lutym
+lutem
+marzec
+marca
+marcu
+marcem
+kwiecień
+kwietnia
+kwietniu
+kwietniem
+maj
+maja
+maju
+majem
+czerwiec
+czerwca
+czerwcu
+czerwcem
+lipiec
+lipca
+lipcu
+lipcem
+sierpień
+sierpnia
+sierpniu
+sierpniem
+wrzesień
+września
+wrześniu
+wrześniem
+październik
+października
+październiku
+październikiem
+listopad
+listopada
+listopadzie
+listopadem
+grudzień
+grudnia
+grudniu
+grudniem
