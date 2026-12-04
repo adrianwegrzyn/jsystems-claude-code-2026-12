@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+	<groupId>pl.course</groupId>
+	<artifactId>frontend</artifactId>
+	<version>0.0.1-SNAPSHOT</version>
+	<packaging>pom</packaging>
+	<name>frontend</name>
+	<description>Angular frontend: npm ci, Vitest unit tests, strict production build (ADR-005, ADR-008)</description>
+
+	<properties>
+		<exec-maven-plugin.version>3.8.0</exec-maven-plugin.version>
+		<!-- Overridden by the windows profile: npm and npx are .cmd files there. -->
+		<npm.executable>npm</npm.executable>
+		<npx.executable>npx</npx.executable>
+	</properties>
+
+	<profiles>
+		<profile>
+			<!-- Only sets the executable names (ADR-008 section 3.1); never changes what runs. -->
+			<id>windows</id>
+			<activation>
+				<os>
+					<family>windows</family>
+				</os>
+			</activation>
+			<properties>
+				<npm.executable>npm.cmd</npm.executable>
+				<npx.executable>npx.cmd</npx.executable>
+			</properties>
+		</profile>
+	</profiles>
+
+	<build>
+		<plugins>
+			<plugin>
+				<groupId>org.codehaus.mojo</groupId>
+				<artifactId>exec-maven-plugin</artifactId>
+				<version>${exec-maven-plugin.version}</version>
+				<executions>
+					<execution>
+						<id>npm-ci</id>
+						<phase>generate-resources</phase>
+						<goals>
+							<goal>exec</goal>
+						</goals>
+						<configuration>
+							<executable>${npm.executable}</executable>
+							<arguments>
+								<argument>ci</argument>
+							</arguments>
+						</configuration>
+					</execution>
+					<execution>
+						<!-- Fails on a failed test; the reporter in scripts/ also fails on any skipped test. -->
+						<id>ng-test</id>
+						<phase>test</phase>
+						<goals>
+							<goal>exec</goal>
+						</goals>
+						<configuration>
+							<executable>${npx.executable}</executable>
+							<arguments>
+								<argument>ng</argument>
+								<argument>test</argument>
+								<argument>--watch=false</argument>
+							</arguments>
+						</configuration>
+					</execution>
+					<execution>
+						<!-- scripts/build-strict.mjs runs `ng build` and fails on any warning. -->
+						<id>ng-build</id>
+						<phase>package</phase>
+						<goals>
+							<goal>exec</goal>
+						</goals>
+						<configuration>
+							<executable>node</executable>
+							<arguments>
+								<argument>scripts/build-strict.mjs</argument>
+							</arguments>
+						</configuration>
+					</execution>
+				</executions>
+			</plugin>
+		</plugins>
+	</build>
+</project>

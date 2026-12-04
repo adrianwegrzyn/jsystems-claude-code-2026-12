@@ -1,0 +1,83 @@
+// Brand theme (ADR-005 section 3.7). Source of truth: assets/design-tokens.json
+// and docs/design-guidelines.md. This and _theme-colors.scss are the only files
+// that may contain hex colours (TAC-005-04).
+@use '@angular/material' as mat;
+@use 'theme-colors' as colors;
+
+$brand-font: Poppins, 'Poppins Fallback', Arial, sans-serif;
+
+@font-face {
+  font-family: 'Poppins Fallback';
+  src: local('Arial');
+  size-adjust: 108.6%;
+  ascent-override: 96.68%;
+  descent-override: 32.23%;
+  line-gap-override: 9.21%;
+}
+
+html {
+  height: 100%;
+  @include mat.theme(
+    (
+      color: (
+        primary: colors.$primary-palette,
+        tertiary: colors.$tertiary-palette,
+        theme-type: light,
+      ),
+      typography: (
+        plain-family: $brand-font,
+        brand-family: $brand-font,
+      ),
+      density: 0,
+    )
+  );
+
+  // Exact brand values on top of the generated palettes.
+  @include mat.theme-overrides(
+    (
+      primary: #800000,
+      on-primary: #ffffff,
+      error: #c62828,
+      on-error: #ffffff,
+      // design-tokens background.default; the generated M3 surface is tinted pink by the maroon palette
+      surface: #ffffff,
+    )
+  );
+
+  // Token-derived custom properties for status chips and borders.
+  --hsdc-success: #2e7d32;
+  --hsdc-success-bg: #e8f5e9;
+  --hsdc-warning: #f57f17;
+  --hsdc-warning-bg: #fff8e1;
+  --hsdc-error: #c62828;
+  --hsdc-error-bg: #ffebee;
+  --hsdc-accent: #1565c0;
+  --hsdc-border: #d5d5d5;
+  --hsdc-radius-pill: 50px;
+  --hsdc-radius-sm: 8px;
+  --hsdc-radius-card: 16px;
+  --hsdc-shadow-card-soft: 0 6px 25px rgba(0, 0, 0, 0.1);
+
+  // Component overrides: pill buttons, 8 px outlined fields, 16 px cards.
+  --mat-button-filled-container-shape: var(--hsdc-radius-pill);
+  --mat-button-outlined-container-shape: var(--hsdc-radius-pill);
+  --mat-button-text-container-shape: var(--hsdc-radius-pill);
+  --mat-form-field-outlined-container-shape: var(--hsdc-radius-sm);
+  --mat-card-elevated-container-shape: var(--hsdc-radius-card);
+  --mat-card-outlined-container-shape: var(--hsdc-radius-card);
+  --mat-card-elevated-container-elevation: var(--hsdc-shadow-card-soft);
+}
+
+// Compact radius for the chat "Wyślij" button.
+.hsdc-btn-compact {
+  --mat-button-filled-container-shape: var(--hsdc-radius-sm);
+}
+
+body {
+  color-scheme: light;
+  background-color: var(--mat-sys-surface);
+  color: var(--mat-sys-on-surface);
+  font: var(--mat-sys-body-medium);
+  margin: 0;
+  height: 100%;
+}

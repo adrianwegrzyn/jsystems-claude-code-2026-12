@@ -43,3 +43,5 @@ app/backend/data/
 .playwright-cli/
 .claude
 .agents
+# Playwright MCP screenshots and snapshots (manual QA)
+.playwright-mcp/

@@ -1,0 +1,27 @@
+@if (config.failed()) {
+  <main class="fatal" role="alert">
+    <img src="logo.svg" alt="JSystems" class="fatal-logo" />
+    <h1>Nie udało się połączyć z serwerem</h1>
+    <p>Sprawdź, czy usługa działa, i odśwież stronę.</p>
+  </main>
+} @else if (config.config()) {
+  <header class="shell-header">
+    <a routerLink="/nowa-sprawa" class="brand">
+      <img src="logo.svg" alt="JSystems" class="logo" />
+      <span class="product">Hardware Service Decision Copilot</span>
+    </a>
+    <nav aria-label="Nawigacja główna">
+      <a routerLink="/nowa-sprawa" routerLinkActive="active">Nowa sprawa</a>
+      @if (config.phase2()) {
+        <a routerLink="/analityka" routerLinkActive="active">Analityka</a>
+      }
+      @if (config.phase3()) {
+        <a routerLink="/statystyki" routerLinkActive="active">Statystyki zmian decyzji</a>
+      }
+    </nav>
+    <span class="business-date">Data biznesowa: {{ config.businessDate() }}</span>
+  </header>
+  <main class="shell-content">
+    <router-outlet />
+  </main>
+}
