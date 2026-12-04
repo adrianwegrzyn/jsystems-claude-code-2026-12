@@ -86,9 +86,11 @@ Verify only the scope relevant to your change. If the change affects runtime beh
 **Test Strategy:**
 | Type | Mocks | Who |
 |---|---|---|
-| Unit | All deps | be/fe-dev |
-| Integration | Only external LLM API | be-dev |
+| Unit | Internal deps of deterministic code only; never an LLM or Jev | be/fe-dev |
+| Integration | NOTHING: real LLM and Jev endpoints | be-dev |
 | E2E | NOTHING (real stack) | qa-engineer |
+
+LLM and Jev calls are never mocked, stubbed or recorded in any test, E2E run or manual QA, and there is one verification command that always uses the real endpoints. See `app/AGENTS.md` and `docs/ADR/008-testing-and-evaluation.md`.
 
 **Verification:** For runtime changes, start the real application and finish with Manual QA. Record compilation/build, test execution and startup as separate checks, including discovery counts and skips. A successful build or E2E run alone does not establish that the app works. Documentation-only changes use diff, link and consistency checks and do not require application startup. Fix errors and warnings introduced by the change; report pre-existing failures without hiding them.
 
