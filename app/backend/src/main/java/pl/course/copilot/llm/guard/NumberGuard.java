@@ -31,6 +31,12 @@ public class NumberGuard {
 	private static final String DAYS_KEY = "dni od zakupu";
 	private static final String PURCHASE_KEY = "data zakupu";
 	private static final String WARRANTY_MONTHS_EXPECTED = "24";
+	/**
+	 * Policy constants the model quotes rather than computes (ADR-002 section 3.5): the 14-day return window and the
+	 * 24-month warranty. They are allowed even when no rule input carries them (R4 is "nie dotyczy" for complaints and
+	 * wrong-item returns; R5 lists dates, not the month count).
+	 */
+	private static final String RETURN_WINDOW_DAYS = "14";
 
 	public List<NumberMismatch> check(String text, List<RuleResult> rules, LocalDate businessDate) {
 		String source = Normalizer.normalize(text == null ? "" : text, Normalizer.Form.NFC);
@@ -54,7 +60,8 @@ public class NumberGuard {
 
 		Matcher days = DAYS.matcher(source);
 		while (days.find()) {
-			if (!allowedIntegers.contains(normalizeInteger(days.group(1)))) {
+			String n = normalizeInteger(days.group(1));
+			if (!allowedIntegers.contains(n) && !RETURN_WINDOW_DAYS.equals(n)) {
 				hits.add(new Hit(days.start(), new NumberMismatch(NumberMismatch.Kind.DAYS, days.group(),
 						RuleId.R3, valueOf(ruleList, RuleId.R3, DAYS_KEY))));
 			}
@@ -62,7 +69,8 @@ public class NumberGuard {
 
 		Matcher months = MONTHS.matcher(source);
 		while (months.find()) {
-			if (!allowedIntegers.contains(normalizeInteger(months.group(1)))) {
+			String n = normalizeInteger(months.group(1));
+			if (!allowedIntegers.contains(n) && !WARRANTY_MONTHS_EXPECTED.equals(n)) {
 				hits.add(new Hit(months.start(), new NumberMismatch(NumberMismatch.Kind.MONTHS, months.group(),
 						RuleId.R5, WARRANTY_MONTHS_EXPECTED)));
 			}

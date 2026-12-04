@@ -140,7 +140,7 @@ The request body follows the Decisions API schema:
 
 ### 3.5 Number guard (AC-18)
 
-A pure function extracts every number that the model wrote in its text: day counts (a number followed by a Polish form of "dzień" or "dni"), month counts (a number followed by "miesiąc", "miesiące" or "miesięcy") and dates in ISO or `dd.mm.yyyy` form. Each must equal a value present in the rule inputs or the business date.
+A pure function extracts every number that the model wrote in its text: day counts (a number followed by a Polish form of "dzień" or "dni"), month counts (a number followed by "miesiąc", "miesiące" or "miesięcy") and dates in ISO or `dd.mm.yyyy` form. Each must equal a value present in the rule inputs or the business date. The two policy constants are always allowed, because the model quotes them rather than computes them: 14 days (return window) and 24 months (warranty). R4 is *nie dotyczy* for complaints and wrong-item returns, and R5 lists dates, so no rule input carries them there (clarified 2026-12-04 after a real flow 4.6 run).
 - In the first message: on a mismatch, the agent call is regenerated once, with the mismatches listed in a corrective instruction. A second mismatch fails the AGENT stage with code `NUMBER_MISMATCH`.
 - In chat replies, which are already streamed, a mismatch appends a system note to the saved message: "Uwaga: wartość {x} różni się od wyniku reguły {Rn} ({y})." The frontend renders this note.
 
