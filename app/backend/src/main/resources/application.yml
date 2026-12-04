@@ -14,14 +14,6 @@ spring:
     clients:
       imperative:
         factory: jdk
-  # removed in T03 (persistence is introduced there)
-  autoconfigure:
-    exclude:
-      - org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration
-      - org.springframework.boot.jdbc.autoconfigure.DataSourceTransactionManagerAutoConfiguration
-      - org.springframework.boot.jdbc.autoconfigure.JdbcTemplateAutoConfiguration
-      - org.springframework.boot.jdbc.autoconfigure.JdbcClientAutoConfiguration
-      - org.springframework.boot.flyway.autoconfigure.FlywayAutoConfiguration
 
 management:
   endpoints:
@@ -65,7 +57,7 @@ app:
   openrouter:
     base-url: ${OPENROUTER_BASE_URL:https://openrouter.ai/api/v1}
     decisions-url: ${OPENROUTER_DECISIONS_URL:https://openrouter.ai/api/alpha/decisions}
-    # Not validated yet (T05 makes a missing key fail startup). Never log it.
+    # Checked by PreflightCheck at startup (a blank key fails startup). Never log it.
     api-key: ${OPENROUTER_API_KEY:}
   analytics:
     row-limit: 200
