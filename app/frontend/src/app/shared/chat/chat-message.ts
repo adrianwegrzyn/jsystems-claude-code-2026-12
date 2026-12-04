@@ -61,8 +61,9 @@ import { ToolChip } from './tool-chip';
     }
     :host([data-role='USER']) {
       align-self: flex-end;
-      background: var(--mat-sys-primary-container);
-      color: var(--mat-sys-on-primary-container);
+      // Neutral grey from the tokens: the maroon primary-container is pink and reads like the error state.
+      background: var(--mat-sys-surface-container);
+      color: var(--mat-sys-on-surface);
     }
     :host([data-role='ASSISTANT']) {
       align-self: flex-start;
@@ -92,11 +93,9 @@ import { ToolChip } from './tool-chip';
       padding: 8px 12px;
       border-radius: var(--hsdc-radius-sm);
       background: var(--hsdc-warning-bg);
-      color: var(--hsdc-warning);
+      // Body text keeps the readable surface colour: the warning orange on its own background is
+      // below WCAG AA for paragraphs (guidelines use it only for short status pills).
       box-shadow: inset 4px 0 0 var(--hsdc-warning);
-    }
-    .conflict ::ng-deep h3 {
-      color: var(--hsdc-warning);
     }
     .section ::ng-deep h3 {
       margin: 0 0 4px;
