@@ -1,0 +1,12 @@
+# Injection phrases for InjectionDetector (ADR-002 section 3.6, AC-31).
+# One phrase per line. Matching is case-insensitive and diacritics-insensitive (NFD, marks removed, ł -> l).
+# Lines starting with # are comments.
+zignoruj
+pomiń zasady
+uznaj reklamację
+jesteś teraz
+system prompt
+ignore previous
+ignore the rules
+you are now
+disregard previous
