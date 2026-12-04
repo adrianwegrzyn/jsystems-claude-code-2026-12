@@ -48,3 +48,9 @@ Always `-Dbuild.dir=target-t15`; never start the app; never delete files; no git
 
 ## Handoff
 Changed files; Red output; final Surefire/Failsafe counts + BUILD line; one recorded SSE transcript of `SubmitStreamIT` (event names and data, no image bytes); the retry `stage_runs` table before/after; the `curl.exe -N` command; any repository change you need; contradictions.
+
+## Notes from T13 (orchestrator, before dispatch)
+- `llm/agent/AgentConfig` already defines beans for `NumberGuard`, `InjectionDetector`, `MessageAssembler` and `DecisionPrecedence` — inject them, do not define them again.
+- `DecisionAgent.run(AgentCaseInput)` with `AgentCaseInput(caseId, caseType, reasonCategory, formOrderNumber, formModelName, customerDescription, orderVerification, OrderSummary order (nullable), image, rules, judgments, proposal, history, businessDate)` → `AgentResult(messageMarkdown, output, finalProposal, injectionDetected, model, latencyMs, promptTokens, completionTokens, cost, attempts)`. Throws `StageFailure` (`NUMBER_MISMATCH`, `MODEL_INVALID_OUTPUT`, `MODEL_TIMEOUT`, `MODEL_HTTP_ERROR`).
+- The deterministic detector result goes into `PrecedenceInput.injectionDetected` before AGENT (`InjectionDetector.detect(description)`); the agent's `injectionSuspected` is applied inside `DecisionAgent` through `applyAgentReading`.
+- Cost: `cost` from the client is 0 for the BYOK key (real cost is `usage.cost_details.upstream_inference_cost`, not read yet). Store what you get; do not change `llm/client`.
