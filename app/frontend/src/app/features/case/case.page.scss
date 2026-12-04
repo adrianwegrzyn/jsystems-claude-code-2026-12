@@ -1,0 +1,52 @@
+:host {
+  display: block;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 24px 32px;
+}
+
+.case-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 16px;
+
+  h1 {
+    margin: 0;
+    font: var(--mat-sys-headline-medium);
+    font-weight: 800;
+  }
+}
+
+// Chat 2fr (T20 mounts it into .case-chat), panel 1fr; minimum supported width 1280 px.
+.case-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 24px;
+  align-items: start;
+}
+
+.case-panel {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+.panel-section {
+  padding: 20px;
+  border-radius: var(--hsdc-radius-card);
+  background: var(--mat-sys-surface);
+  box-shadow: var(--hsdc-shadow-card-soft);
+
+  h2 {
+    margin: 0 0 12px;
+    font: var(--mat-sys-title-medium);
+    font-weight: 800;
+    color: var(--mat-sys-primary);
+  }
+}
+
+.load-error {
+  color: var(--hsdc-error);
+  font-weight: 700;
+}

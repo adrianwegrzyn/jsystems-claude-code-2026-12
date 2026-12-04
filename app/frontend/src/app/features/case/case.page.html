@@ -1,0 +1,63 @@
+<header class="case-header">
+  <h1>Sprawa #{{ id() }}</h1>
+  @if (store.view(); as current) {
+    <app-status-badge [label]="status(current.status).label" [tone]="status(current.status).tone" />
+  }
+</header>
+@if (store.view(); as view) {
+  <div class="case-grid">
+    <section class="case-chat" aria-label="Rozmowa"></section>
+    <aside class="case-panel" aria-label="Panel decyzji">
+      <section class="panel-section">
+        <h2>Dane sprawy</h2>
+        <app-case-summary [view]="view" />
+      </section>
+      <section class="panel-section">
+        <h2>Zdjęcie</h2>
+        <app-case-image [imageUrl]="view.imageUrl" [description]="view.imageDescription" />
+      </section>
+      <section class="panel-section">
+        <h2>Reguły</h2>
+        <app-rules-table [rules]="view.rules" />
+      </section>
+      @if (view.judgments; as judgments) {
+        <section class="panel-section">
+          <h2>Oceny modelu decyzyjnego</h2>
+          <app-judgments-list [judgments]="judgments" />
+        </section>
+      }
+      @if (view.status === 'FAILED') {
+        <section class="panel-section">
+          <h2>Błąd etapu</h2>
+          <app-stage-failure
+            [stageLabel]="stageLabel(view.failedStage)"
+            [steps]="store.retrySteps()"
+            [retrying]="store.retrying()"
+            [error]="store.retryError()"
+            (retry)="store.retry()"
+          />
+        </section>
+      }
+      @if (view.proposal) {
+        <section class="panel-section next-step">
+          <h2>Następny krok</h2>
+          <app-next-step [proposal]="view.proposal" />
+        </section>
+      }
+      <section class="panel-section">
+        <h2>Decyzja</h2>
+        <app-decision-controls
+          [view]="view"
+          [busy]="store.busy() || store.retrying()"
+          [error]="store.decisionError()"
+          (confirmed)="store.confirm()"
+          (saved)="save($event)"
+        />
+      </section>
+    </aside>
+  </div>
+} @else if (store.loadError(); as message) {
+  <p class="load-error" role="alert">{{ message }}</p>
+} @else {
+  <p class="loading">Wczytywanie sprawy…</p>
+}
