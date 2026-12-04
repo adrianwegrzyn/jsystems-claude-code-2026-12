@@ -132,7 +132,7 @@ Evaluation order and how to read the table:
   - a model stage failed (flow 4.8, AC-43).
 
   The same applies to the agent's disagreement in step 8. In every other hard-rule case the next step stays Propozycja gotowa (flow 4.3).
-- **Clarifications** (an ADR interpretation; confirm by updating PRD 11.4 when it is next edited):
+- **Clarifications** (an ADR interpretation, added to PRD 11.4 on 2026-12-04):
   - Step 4b places flow 4.5 (*Dopytaj klienta*), which PRD 11.4 does not position explicitly. An unclear or non-device image also triggers it.
   - Step 6 uses the image description fields to separate "minor signs or an incomplete set" from "clear signs of use or damage". J2 is binary and cannot make that distinction alone.
   - Step 5b follows PRD 11.4 literally (*Propozycja gotowa*). Step 4 still forces verification when J2 is not confident.

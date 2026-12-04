@@ -24,7 +24,7 @@ This ADR set turns the PRD into technical decisions that an implementing agent c
 | [`007-override-statistics.md`](007-override-statistics.md) | Phase 3: override statistics |
 | [`008-testing-and-evaluation.md`](008-testing-and-evaluation.md) | One-command verification on real endpoints, evaluation set, threshold selection |
 
-**Deviation from the PRD (to be reflected in the PRD):** Jev receives the reduced JPEG image in addition to the text case summary (decision D-08 below). PRD AC-21 and Section 11.3 currently say "only the compact case summary". Update them before implementation, otherwise tests written from the PRD will contradict this ADR.
+**Former deviation from the PRD (resolved 2026-12-04):** Jev receives the reduced JPEG image in addition to the text case summary (decision D-08 below). PRD AC-21 and Section 11.3 now say so.
 
 ---
 
@@ -305,7 +305,7 @@ Thresholds, timeouts and limits are Spring properties in `application.yml` and c
 **Review trigger:** If a maintained, Material-native chat library supporting Angular 22 appears.
 
 ### D-08 Jev receives the reduced photo together with the text summary
-**Status:** Accepted (deviates from PRD AC-21 / 11.3; PRD update pending)
+**Status:** Accepted (PRD AC-21 and 11.3 updated on 2026-12-04)
 **Date:** 2026-12-03
 **Context:** J2 (damage or signs of use caused by the user) is an image judgment. The PRD passes Jev only the LLM's text description of the image.
 **Decision:** Send the reduced JPEG as a Decisions API `assets` entry, referenced by a UUID string inside `state`, together with the compact summary from PRD 11.3. No dates and no rule arithmetic are passed.

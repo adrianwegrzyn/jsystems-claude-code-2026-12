@@ -27,7 +27,7 @@ The PoC is delivered in three phases: **Phase 1 (MVP)**, a case form, image anal
 - Expects: to confirm a clear case with one click, to be told explicitly when a case needs their own judgment, and to be able to ask follow-up questions about the order, the customer history or the product.
 
 ### P2 — Service technician (Technik serwisu)
-- Uses the same case screen as the support agent when a case is sent for human verification (suspected user damage, unclear known-issue match, seller-fault cases).
+- Uses the same case screen as the support agent when a case is sent for human verification (unclear or low-confidence suspected user damage, unclear known-issue match, seller-fault cases). A confident finding of user damage leads to the proposal *Odrzucona* with *Propozycja gotowa* (Section 11.4, step 5).
 - Wants: the image description, the matched known-issue text and the Jev probabilities on one screen, so they can decide without searching other systems.
 
 ### P3 — Support manager (Kierownik serwisu) — Phase 2 and 3
@@ -159,7 +159,7 @@ Terms used below:
 - **AC-20** The known-issue rule *R6* classifies the product card entry as *kwalifikuje się*, *nie kwalifikuje się* or *brak znanego problemu*, or returns *brak karty produktu* for the 48 products without a card. An entry limited to production batches applies only when the purchase date falls within the stated period.
 
 ### Jev decision model (Phase 1)
-- **AC-21** Jev receives only the compact case summary defined in Section 11.3 and returns four judgments; each judgment has a value and a probability between 0 and 1.
+- **AC-21** Jev receives the compact case summary defined in Section 11.3 together with the reduced photo (no dates, no rule arithmetic) and returns four judgments; each judgment has a value and a probability between 0 and 1.
 - **AC-22** A response that does not contain all four judgments with valid values and probabilities is treated as a model failure (flow 4.8).
 - **AC-23** The probability thresholds are configurable without code changes. Every case stores the threshold values that were applied.
 - **AC-24** When any judgment used by the decision has a probability below its threshold, the next step is *Wymaga weryfikacji* and the panel marks that judgment as "niska pewność".
@@ -383,6 +383,7 @@ R6 classifies which entries a card lists; whether the customer's reported sympto
 
 ### 11.3 Jev input and judgments
 - **Input (compact summary):** type, reason category, description, image description, the text of the R6 entry for the product (if any), and a customer history summary (count of earlier complaints and returns in the last 24 months by type). No dates and no rule arithmetic are passed for Jev to compute.
+- **Input (photo):** the same reduced JPEG that the image-analysis stage receives is attached to the Jev request, so that J2 is judged from the photo directly and not only from the LLM's description (ADR-000 D-08).
 - **Judgments:**
   - **J1** Reported problem matches the product's known issue (tak/nie) — used only when R6 is *kwalifikuje się* or *nie kwalifikuje się*.
   - **J2** Image suggests damage or signs of use caused by the user (tak/nie) — for returns this covers signs of use; for complaints user-caused damage.
@@ -399,6 +400,12 @@ R6 classifies which entries a card lists; whether the customer's reported sympto
 6. Return within the window: J2 = nie → *Uznana*. Minor signs of use or an incomplete set → *Częściowy zwrot* (then step 3 applies). Clear signs of use or damage → *Odrzucona*.
 7. Otherwise the next step is J4, and the proposal is J3 when it does not contradict steps 1–6. If J3 contradicts them, the agent reports a conflict and the next step is *Wymaga weryfikacji*.
 8. If the decision agent's own reading contradicts the result of steps 1–7, it reports a conflict and the next step becomes *Wymaga weryfikacji*; it cannot change the proposal derived from a hard rule (steps 1–2).
+
+Clarifications (the full table is in ADR-003 Section 3.5):
+- **Clarification request (flow 4.5):** after step 4 and before step 5, a confident J4 = *Dopytaj klienta*, or an image that is unclear or does not show a device, gives the proposal J3 with next step *Dopytaj klienta*.
+- **Step 6 uses the image description:** "minor signs of use or an incomplete set" and "clear signs of use or damage" are told apart by the image-analysis fields (signs of use, completeness, visible damage), because J2 alone is binary.
+- **Step 5, user damage:** a confident J2 = tak gives *Odrzucona* with *Propozycja gotowa*; when J2 is below its threshold, step 4 sends the case to verification.
+- **Hard-rule cases and the next step:** steps 1–2 fix the proposal decision and nothing changes it. A detected prompt-injection attempt (AC-31), a failed model stage (flow 4.8, AC-43) or the agent's disagreement (step 8) still raise the next step to *Wymaga weryfikacji*. In every other hard-rule case the next step stays *Propozycja gotowa* (flow 4.3).
 
 ### 11.5 Allowed and not allowed
 - **Decision agent allowed:** explain the decision, cite rules and known issues, answer questions about the case, use read-only tools (the case's order, the customer's complaint history, product-card search), suggest what to ask the customer, give an updated recommendation in the chat after new information.
