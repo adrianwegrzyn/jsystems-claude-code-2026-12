@@ -185,6 +185,12 @@ public class CaseRepository {
 		}
 	}
 
+	/** Ids of the cases in a status, oldest first (used by the startup sweep of interrupted runs). */
+	public List<Long> findIdsByStatus(CaseStatus status) {
+		return reader.sql("SELECT id FROM cases WHERE status = :s ORDER BY id").param("s", status.code())
+				.query(Long.class).list();
+	}
+
 	public Optional<CaseRecord> find(long caseId) {
 		return reader.sql(SELECT).param("id", caseId).query(this::map).optional();
 	}
