@@ -73,6 +73,17 @@ html {
   --mat-card-elevated-container-shape: var(--hsdc-radius-card);
   --mat-card-outlined-container-shape: var(--hsdc-radius-card);
   --mat-card-elevated-container-elevation: var(--hsdc-shadow-card-soft);
+
+  // Guidelines "Inputs and forms" (derived, white background): 1 px #D5D5D5 border, maroon on focus.
+  // The generated M3 outline is tinted by the maroon palette.
+  --mat-form-field-outlined-outline-color: var(--hsdc-border);
+  // Guidelines "Outline" button: rgba(128, 0, 0, 0.25) border.
+  --mat-button-outlined-outline-color: rgba(128, 0, 0, 0.25);
+  // Pop-ups are white like the brand cards (the container family above is grey for neutral chips).
+  --mat-datepicker-calendar-container-background-color: var(--mat-sys-surface);
+  --mat-select-panel-background-color: var(--mat-sys-surface);
+  --mat-menu-container-color: var(--mat-sys-surface);
+  --mat-autocomplete-background-color: var(--mat-sys-surface);
 }
 
 // Compact radius for the chat "Wyślij" button.
