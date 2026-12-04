@@ -45,6 +45,11 @@ public class SampleDataRepository {
 	 * cases (source APP_CASE; codes as stored, upper case), newest first.
 	 */
 	public List<HistoryEntry> findCustomerHistory(long customerId) {
+		return findCustomerHistory(customerId, null);
+	}
+
+	/** As {@link #findCustomerHistory(long)}, without the application case {@code excludeCaseId} (the case itself). */
+	public List<HistoryEntry> findCustomerHistory(long customerId, Long excludeCaseId) {
 		return jdbc.sql("""
 				SELECT date, product_name, type, decision, source FROM (
 				  SELECT c.created_at AS date, p.name AS product_name, c.type AS type, c.decision AS decision,
@@ -58,10 +63,11 @@ public class SampleDataRepository {
 				         'APP_CASE', k.id
 				  FROM cases k
 				  LEFT JOIN products p ON p.id = k.product_id
-				  WHERE k.customer_id = :cid
+				  WHERE k.customer_id = :cid AND k.id <> :exclude
 				)
 				ORDER BY date DESC, source DESC, sort_id DESC""")
 				.param("cid", customerId)
+				.param("exclude", excludeCaseId == null ? -1L : excludeCaseId)
 				.query((rs, n) -> new HistoryEntry(rs.getString(1), rs.getString(2), rs.getString(3), rs.getString(4),
 						rs.getString(5)))
 				.list();

@@ -103,6 +103,29 @@ class SampleDataRepositoryIT {
 	}
 
 	@Test
+	void historyExcludesTheGivenCaseById() {
+		long customerId = writeJdbc.sql("SELECT customer_id FROM orders ORDER BY id DESC LIMIT 1").query(Long.class)
+				.single();
+		String insert = """
+				INSERT INTO cases(status, case_type, reason_category, form_json, order_verification, customer_id, product_id,
+				                  differences_json, purchase_date_effective, business_date, proposed_decision, created_at, updated_at)
+				VALUES ('AWAITING_DECISION', 'COMPLAINT', 'BATTERY_ISSUE', '{}', 'VERIFIED', :c, 1,
+				        '[]', '2026-06-01', '2026-07-01', :d, '2099-03-04T10:00:00.000Z', '2099-03-04T10:00:00.000Z')""";
+		writeJdbc.sql(insert).param("c", customerId).param("d", "ACCEPTED").update();
+		writeJdbc.sql(insert).param("c", customerId).param("d", "REJECTED").update();
+		long excluded = writeJdbc.sql("SELECT max(id) FROM cases WHERE customer_id = :c").param("c", customerId)
+				.query(Long.class).single();
+		int all = repository.findCustomerHistory(customerId).size();
+
+		List<HistoryEntry> history = repository.findCustomerHistory(customerId, excluded);
+
+		assertThat(history).hasSize(all - 1);
+		assertThat(history).filteredOn(e -> e.date().equals("2099-03-04")).extracting(HistoryEntry::decision)
+				.containsExactly("ACCEPTED");
+		assertThat(repository.findCustomerHistory(customerId, null)).hasSize(all);
+	}
+
+	@Test
 	void customerWithoutHistoryIsEmpty() {
 		assertThat(repository.findCustomerHistory(99_999_999L)).isEmpty();
 	}
