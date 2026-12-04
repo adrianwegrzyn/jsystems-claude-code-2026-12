@@ -1,0 +1,31 @@
+{
+  // OpenCode headless research workers (see docs/plans/*-implementation-plan.md, "OpenCode headless").
+  // Workers run with `opencode run --auto`, which approves every permission that is not denied.
+  // Research workers only read: OpenCode's own read/grep/glob tools, Context7 and web fetch.
+  // Shell is denied completely, because `--auto` approves "ask" rules and a shell can write files
+  // through redirection (verified 2026-12-04). Last matching rule wins.
+  "$schema": "https://opencode.ai/config.json",
+  "permissions": [
+    { "action": "edit", "resource": "*", "effect": "deny" },
+    { "action": "shell", "resource": "*", "effect": "deny" },
+    // Code Mode runs JavaScript with file-system access; denying it lists the tools directly.
+    { "action": "execute", "resource": "*", "effect": "deny" },
+    { "action": "generate_image", "resource": "*", "effect": "deny" },
+    { "action": "question", "resource": "*", "effect": "deny" },
+    { "action": "external_directory", "resource": "*", "effect": "deny" },
+    { "action": "read", "resource": ".env", "effect": "deny" },
+    { "action": "read", "resource": ".env.*", "effect": "deny" }
+  ],
+  "mcp": {
+    "servers": {
+      "context7": {
+        "type": "remote",
+        "url": "https://mcp.context7.com/mcp",
+        "oauth": false,
+        "headers": {
+          "CONTEXT7_API_KEY": "{env:CONTEXT7_API_KEY}"
+        }
+      }
+    }
+  }
+}

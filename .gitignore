@@ -32,6 +32,10 @@ playwright/.cache/
 
 # Private agent briefs and Java build artifacts
 .agent-briefs/
+# The implementation plan's briefs are committed
+!docs/.agent-briefs/
+# Local SQLite database with its WAL/SHM files
+app/backend/data/
 **/target/
 *.class
 /.idea
