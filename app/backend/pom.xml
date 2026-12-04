@@ -28,6 +28,9 @@
 	</scm>
 	<properties>
 		<java.version>25</java.version>
+		<!-- Build output folder. Parallel worker agents pass -Dbuild.dir=target-<task> for their
+		     Red/Green runs so they do not share target/; the evidence verify always uses target/. -->
+		<build.dir>target</build.dir>
 	</properties>
 	<dependencies>
 		<dependency>
@@ -108,6 +111,7 @@
 	</dependencies>
 
 	<build>
+		<directory>${project.basedir}/${build.dir}</directory>
 		<plugins>
 			<plugin>
 				<groupId>org.springframework.boot</groupId>

@@ -45,3 +45,9 @@ Git writes; skipped tests; network in Surefire tests; mocks of LLM/Jev; editing 
 
 ## Handoff (final message)
 Changed files; the Red output; final `./mvnw verify` counts; `GET /api/config` JSON (or why not); every naming choice you made beyond this brief (e.g. JudgmentId labels); contradictions found.
+
+## Parallel-run rules (added by the orchestrator before dispatch)
+- Two other workers build the same module at the same time. **Every** Maven command you run must use your own build folder: `./mvnw -pl backend -Dbuild.dir=target-t04 ...` (for example `./mvnw -pl backend -Dbuild.dir=target-t04 verify`). Never build into `target/`; it belongs to the orchestrator's evidence run.
+- Do **not** start the application (no `spring-boot:run`, no `java -jar`): port 8080 is shared. Replace the startup step with "not run — orchestrator runs it" in your Handoff. Startup and the evidence `verify` are done by the orchestrator on the combined tree (plan decision A-17).
+- Your `verify` with `-Dbuild.dir` is Red/Green feedback only (plan decision A-06), but it must be green before you hand back.
+- Do not delete files (deletion is blocked in this environment). If a file should go away, list it in the Handoff.
