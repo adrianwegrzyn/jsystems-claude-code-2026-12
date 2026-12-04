@@ -34,3 +34,6 @@ Always `-Dbuild.dir=target-t10`; never start the app; never delete files; no git
 
 ## Handoff
 Changed files; Red output; final counts + BUILD line; the message table with the source (ADR line / PRD AC) of each message or "no source"; contradictions.
+
+## Note from T04 (orchestrator)
+`ApiExceptionHandler` maps `ApiException` (with `fieldErrors`) to 400 problem+json, but Spring's `MethodArgumentNotValidException` is **not** mapped and falls through to the generic 500. The validator must therefore report errors by throwing `ApiException(VALIDATION_FAILED, fieldErrors)`, not through Bean Validation on the controller argument. T15 must keep it that way or add a handler (with a test).
