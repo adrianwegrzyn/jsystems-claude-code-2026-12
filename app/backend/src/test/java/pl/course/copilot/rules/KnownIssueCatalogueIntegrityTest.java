@@ -29,7 +29,8 @@ class KnownIssueCatalogueIntegrityTest {
 
 	private static String yaml() throws IOException {
 		try (var in = new ClassPathResource(KnownIssueCatalogue.RESOURCE).getInputStream()) {
-			return new String(in.readAllBytes(), StandardCharsets.UTF_8);
+			// LF regardless of the checkout (core.autocrlf or git archive give CRLF on Windows)
+			return new String(in.readAllBytes(), StandardCharsets.UTF_8).replace("\r\n", "\n");
 		}
 	}
 
