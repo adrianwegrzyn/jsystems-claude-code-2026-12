@@ -54,3 +54,18 @@ Changed files; Red output; final `./mvnw verify` counts + BUILD line + duration;
 - Do **not** start the application (no `spring-boot:run`, no `java -jar`): port 8080 is shared. Replace the startup step with "not run — orchestrator runs it" in your Handoff. Startup and the evidence `verify` are done by the orchestrator on the combined tree (plan decision A-17).
 - Your `verify` with `-Dbuild.dir` is Red/Green feedback only (plan decision A-06), but it must be green before you hand back.
 - Do not delete files (deletion is blocked in this environment). If a file should go away, list it in the Handoff.
+
+## Handoff captures (T05, 2026-12-04 09:18 UTC)
+Real responses captured with `curl` (key from the environment, never printed; `Authorization` and `Set-Cookie` excluded). The base64 image is omitted here.
+
+**1. Chat Completions, structured output** — `POST https://openrouter.ai/api/v1/chat/completions`; model `openai/gpt-6-luna`, `reasoning_effort` low, `provider.require_parameters` true, system + user (text + `data:image/jpeg;base64,…` of `phone-2.jpeg`), strict json_schema `{deviceSeen:string, damageVisible:boolean}`. `HTTP/1.1 200 OK`, `Content-Type: application/json`, `X-Generation-Id: gen-1796375880-AliLMBZQhmI5Eh6RWK6m`. Body (after leading whitespace lines):
+```json
+{"id":"gen-1796375880-AliLMBZQhmI5Eh6RWK6m","object":"chat.completion","created":1796375880,"model":"openai/gpt-6-luna","provider":"Azure","system_fingerprint":null,"service_tier":"default","choices":[{"index":0,"logprobs":null,"finish_reason":"stop","native_finish_reason":"completed","message":{"role":"assistant","content":"{\"deviceSeen\":\"…\",\"damageVisible\":false}","refusal":null,"reasoning":null}}],"usage":{"prompt_tokens":316,"completion_tokens":34,"total_tokens":350,"cost":0,"is_byok":true,"prompt_tokens_details":{"cached_tokens":0,"cache_write_tokens":0,"audio_tokens":0,"video_tokens":0},"cost_details":{"upstream_inference_cost":0.0000486,"upstream_inference_prompt_cost":0.0000316,"upstream_inference_completions_cost":0.000017},"completion_tokens_details":{"reasoning_tokens":0,"image_tokens":0,"audio_tokens":0}}}
+```
+(The `deviceSeen` text is elided on purpose: never reuse a photo description in prompts or tests.)
+
+**2. Decisions API** — `POST https://openrouter.ai/api/alpha/decisions`; model `typesafe/jev-1.13`, `state` `["Customer case photo: img-0001"]`, `assets` `{"img-0001":{"type":"image","format":"jpeg","data_base64":"…"}}`, `questions` `{"q_device":{"type":"noul","instructions":"The image shows an electronic device."}}`. `HTTP/1.1 200 OK`, `X-Provider-Name: TypeSafe`. Body:
+```json
+{"model":"typesafe/jev-1.13-20260917","answers":{"q_device":{"type":"noul","noul":1}},"usage":{"input_tokens":819,"output_tokens":21,"cost":0,"is_byok":true,"cost_details":{"upstream_inference_cost":0.000034398,"upstream_inference_prompt_cost":0.000034398,"upstream_inference_completions_cost":0}},"id":"gen-dec-1796375882-kgbg2P4OBVKKAG6wivzN","provider":"TypeSafe"}
+```
+Findings: `usage.cost` is 0 for this BYOK key, the real cost is `usage.cost_details.upstream_inference_cost`. The `choice` answer shape was **not** captured (T12 captures it first).
