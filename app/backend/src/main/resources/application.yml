@@ -1,0 +1,80 @@
+spring:
+  application:
+    name: backend
+  config:
+    import: "optional:file:../../.env[.properties]"
+  threads:
+    virtual:
+      enabled: true
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 11MB
+  http:
+    clients:
+      imperative:
+        factory: jdk
+  # removed in T03 (persistence is introduced there)
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration
+      - org.springframework.boot.jdbc.autoconfigure.DataSourceTransactionManagerAutoConfiguration
+      - org.springframework.boot.jdbc.autoconfigure.JdbcTemplateAutoConfiguration
+      - org.springframework.boot.jdbc.autoconfigure.JdbcClientAutoConfiguration
+      - org.springframework.boot.flyway.autoconfigure.FlywayAutoConfiguration
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+
+app:
+  business-date: ${APP_BUSINESS_DATE:2026-07-01}
+  limits:
+    description-min-complaint: 10
+    description-max: 2000
+    chat-message-max: 2000
+    image-max-bytes: 10485760
+    history-entries: 5
+  image:
+    max-edge-px: 1568
+    jpeg-quality: 0.85
+  jev:
+    model: ${JEV_MODEL:typesafe/jev-1.13}
+    thresholds:
+      j1: 0.80
+      j2: 0.80
+      j3: 0.80
+      j4: 0.80
+  timeouts:
+    image: 20s
+    jev: 15s
+    agent: 25s
+    chat-first-token: 5s
+    chat-total: 60s
+  models:
+    image: ${IMAGE_MODEL:${LLM_MODEL:openai/gpt-6-luna}}
+    agent: ${AGENT_MODEL:${LLM_MODEL:openai/gpt-6-luna}}
+    analytics: ${ANALYTICS_MODEL:${LLM_MODEL:openai/gpt-6-luna}}
+    # reasoning_effort per role (ADR-002 section 3.1); the chat role uses the agent model
+    image-reasoning-effort: low
+    agent-reasoning-effort: medium
+    chat-reasoning-effort: low
+    analytics-reasoning-effort: low
+  openrouter:
+    base-url: ${OPENROUTER_BASE_URL:https://openrouter.ai/api/v1}
+    decisions-url: ${OPENROUTER_DECISIONS_URL:https://openrouter.ai/api/alpha/decisions}
+    # Not validated yet (T05 makes a missing key fail startup). Never log it.
+    api-key: ${OPENROUTER_API_KEY:}
+  analytics:
+    row-limit: 200
+    query-timeout: 5s
+    max-corrections: 2
+  features:
+    phase2: ${APP_PHASE2_ENABLED:false}
+    phase3: ${APP_PHASE3_ENABLED:false}
+  db:
+    path: ${APP_DB_PATH:./data/copilot.db}
+  sample-data:
+    dir: ${APP_SAMPLE_DATA_DIR:../../course-materials/exercise-data}
